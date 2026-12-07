@@ -1,0 +1,177 @@
+/* The pomodoro's floating window (docs/desktop.md#番茄钟浮窗). A card the page draws whole — the window
+   is transparent — or, drawn up as a bar, just its fill against the right edge of the screen. */
+
+.in-focus,
+.in-focus body {
+  background: transparent;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.fm {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px 9px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 10px 26px rgba(12, 30, 50, 0.22);
+  color: var(--on-surface);
+  cursor: default;
+}
+
+.fm-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: grab;
+}
+
+.fm-phase {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  letter-spacing: 0.02em;
+}
+
+.fm-long {
+  font-size: 10px;
+  color: var(--on-surface-variant);
+}
+
+.fm-x {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.fm-x:hover {
+  background: var(--surface-container);
+}
+
+/* The time, tabular so that it does not jiggle as it counts. */
+.fm-time {
+  font-size: 34px;
+  line-height: 1.02;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--on-surface-variant);
+}
+
+.fm-time.on {
+  color: var(--on-surface);
+  font-weight: 400;
+}
+
+.fm-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.fm-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 0.3s linear;
+}
+
+.fm-acts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.fm-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fm-main:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fm-small {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.fm-small:hover:not(:disabled) {
+  background: var(--surface-container);
+}
+
+.fm-small:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Drawn up: the bar itself, filling from the bottom as the stretch goes by. */
+.fm-bar {
+  position: relative;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+  border: none;
+  border-radius: 6px 0 0 6px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.fm-bar i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--primary);
+}
+
+.fm-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  background: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* The window is 12 wide: the bar says the rest by its colour alone. */
+.fm-bar:hover i {
+  background: color-mix(in srgb, var(--primary) 88%, white);
+}

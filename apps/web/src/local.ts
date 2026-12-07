@@ -193,7 +193,7 @@ export function sent(store: Store): Promise<boolean> {
  * The changes made here are in it. */
 export async function backup(store: Store): Promise<string | null> {
   if (!(await sent(store))) throw new Error("备份失败：还有改动尚未保存，请稍后重试");
-  return shell.backup(`NextTodo-备份-${isoDate(new Date())}.tar`);
+  return shell.backup(`HyTodo-备份-${isoDate(new Date())}.tar`);
 }
 
 /** How long turning syncing on or off may take: checking the drive, or downloading its data, or the
@@ -214,7 +214,7 @@ export async function syncThrough(config: DriveConfig, confirm: (body: string) =
     "网盘的这个文件夹里已有其他设备同步的数据，开启后这台设备上的数据全部换成它，不合并。",
     "现在的数据会留在数据目录的旧数据文件夹里。",
     app === "desktop" ? "agent 用的令牌要重新生成。" : "",
-    "NextTodo 会重新启动。",
+    "HyTodo 会重新启动。",
   ].join("");
   if (!(await confirm(body))) return false;
   if (!(await sent(session.store))) throw new Error("开启失败：还有改动尚未保存，请稍后重试");
@@ -252,7 +252,7 @@ export async function restore(confirm: (body: string) => Promise<boolean>, sessi
   const lost = session ? session.store.getView().pending : await unsent();
   const body = [
     lost ? `尚未发出的 ${lost} 项改动将丢弃，无法找回。` : "",
-    `现在的数据会留在数据目录的旧数据文件夹里；从现在到 NextTodo 重新启动之间，${app === "android" ? "小组件和 " : app === "desktop" ? "agent 和 " : ""}AI 整理写入的改动也只在那里。`,
+    `现在的数据会留在数据目录的旧数据文件夹里；从现在到 HyTodo 重新启动之间，${app === "android" ? "小组件和 " : app === "desktop" ? "agent 和 " : ""}AI 整理写入的改动也只在那里。`,
   ].join("");
   if (!(await confirm(body))) return;
   // Should it fail, nothing has changed, and the session carries on.

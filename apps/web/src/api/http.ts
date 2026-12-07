@@ -262,7 +262,7 @@ function parseError(text: string): Partial<ErrorBody> {
 
 /** How this browser shows up among the user's devices, such as `Chrome · macOS`. */
 export function deviceName(): string {
-  if (app) return `NextTodo App · ${app === "android" ? "Android" : app === "ios" ? "iOS" : desktopOs}`;
+  if (app) return `HyTodo App · ${app === "android" ? "Android" : app === "ios" ? "iOS" : desktopOs}`;
   const ua = navigator.userAgent;
   const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "浏览器";
   const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "";

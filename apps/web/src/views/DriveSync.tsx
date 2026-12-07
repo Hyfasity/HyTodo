@@ -157,7 +157,7 @@ function TurnOn({ stopped, onDone }: { stopped: string | null; onDone(): void })
   const [kind, setKind] = useState<Kind>("webdav");
   const [dav, setDav] = useState({ url: JIANGUOYUN, user: "", password: "" });
   const [s3, setS3] = useState({ endpoint: "", region: "", bucket: "", access_key: "", secret_key: "", path_style: false });
-  const [folder, setFolder] = useState("NextTodo");
+  const [folder, setFolder] = useState("HyTodo");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; field?: string } | null>(stopped ? { message: `同步已停止：${stopped}` } : null);
   const submit = async (e: React.FormEvent) => {

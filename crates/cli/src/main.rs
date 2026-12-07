@@ -1,4 +1,4 @@
-//! `nexttodo`: the command line for NextTodo. Each command calls one tool on the server, which does
+//! `nexttodo`: the command line for HyTodo. Each command calls one tool on the server, which does
 //! all the work; this only sends the arguments and prints the result. See `docs/agent.md`.
 
 mod args;
@@ -86,7 +86,7 @@ fn login(url: Option<String>, name: String, read_only: bool) -> anyhow::Result<(
     let token = made?["secret"].as_str().ok_or_else(|| anyhow!("服务器回复中没有令牌"))?.to_owned();
     let path = write_config(&Config { url: server.url.clone(), token })?;
     println!("{}", printable(&format!("已登录，令牌“{name}”保存在 {}", path.display())));
-    println!("让 agent 学会使用 NextTodo：nexttodo skill install");
+    println!("让 agent 学会使用 HyTodo：nexttodo skill install");
     Ok(())
 }
 

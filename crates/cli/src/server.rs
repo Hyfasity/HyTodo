@@ -59,7 +59,7 @@ fn create_private(path: &Path) -> std::io::Result<File> {
 /// What `NEXTTODO_URL` is set to for the app on this computer in local mode.
 pub const LOCAL: &str = "local";
 
-const UNREACHABLE: &str = "无法连接本机模式的 NextTodo：App 未运行或正在启动";
+const UNREACHABLE: &str = "无法连接本机模式的 HyTodo：App 未运行或正在启动";
 
 /// The server and token: environment variables first, then the configuration file. In local mode
 /// the token comes from the environment only: the file's is a server's.
@@ -149,7 +149,7 @@ impl Server {
     /// What to say when a request could not be sent, or its reply not read.
     pub fn unreachable(&self, e: ureq::Error) -> anyhow::Error {
         if self.mismatch(&e) {
-            anyhow!("本机 NextTodo 的证书不匹配，App 可能刚重启过")
+            anyhow!("本机 HyTodo 的证书不匹配，App 可能刚重启过")
         } else {
             anyhow::Error::new(e).context(if self.local { UNREACHABLE } else { "无法连接服务器" })
         }

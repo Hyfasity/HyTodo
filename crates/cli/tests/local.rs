@@ -167,7 +167,7 @@ async fn nothing_is_sent_where_the_app_no_longer_is() {
     let (proxy, proxied) = proxy();
     let (ok, _, err) = run(home.nexttodo("nt_none", &proxy).arg("next"));
     assert!(!ok);
-    assert!(err.contains("无法连接本机模式的 NextTodo"), "{err}");
+    assert!(err.contains("无法连接本机模式的 HyTodo"), "{err}");
 
     let local = Local::start(&home.local()).await.unwrap();
     let token = local.session().await.unwrap();
@@ -191,7 +191,7 @@ async fn nothing_is_sent_where_the_app_no_longer_is() {
     with_url(format!("https://127.0.0.1:{closed}"));
     let (ok, _, err) = run(home.nexttodo(&token, &proxy).arg("next"));
     assert!(!ok);
-    assert!(err.contains("无法连接本机模式的 NextTodo"), "{err}");
+    assert!(err.contains("无法连接本机模式的 HyTodo"), "{err}");
 
     // Anywhere but 127.0.0.1, or with more than a port.
     for url in ["https://localhost:443".to_owned(), format!("https://127.0.0.1:{closed}/x"), format!("http://127.0.0.1:{closed}")] {
@@ -232,7 +232,7 @@ async fn mcp_reads_the_address_again_for_each_message() {
     std::fs::rename(&file, file.with_extension("away")).unwrap();
     let reply = ask(json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/list" })).unwrap();
     assert_eq!(reply["id"], 3);
-    assert!(reply["error"]["message"].as_str().unwrap().contains("无法连接本机模式的 NextTodo"), "{reply}");
+    assert!(reply["error"]["message"].as_str().unwrap().contains("无法连接本机模式的 HyTodo"), "{reply}");
 
     // And it is back.
     std::fs::rename(file.with_extension("away"), &file).unwrap();

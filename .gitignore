@@ -6,3 +6,11 @@ dist/
 .DS_Store
 .worktrees/
 .vitepress/cache/
+.nm-old/
+
+# 本地工作文件和导出数据，不进仓库
+.workbuddy/
+数据导出/
+迁移输出/
+HyTodo项目/
+apps/web/dist-*/

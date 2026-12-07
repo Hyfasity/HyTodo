@@ -1261,7 +1261,7 @@ fn syncing_is_turned_on_in_an_empty_folder_or_one_of_nexttodos_own_only() {
     // Left by enabling cut short.
     view.create(&format!("{}/snapshots/0.db.gz", id()), b"x").unwrap();
     assert!(setup::probe(&view).unwrap().is_none());
-    // Named by a UUID with a time in it too, yet not one of NextTodo's.
+    // Named by a UUID with a time in it too, yet not one of HyTodo's.
     for other in ["f81d4fae-7dec-11d0-a765-00a0c91e6bf6/a.txt", "照片/1.jpg"] {
         let view = View::new(Arc::new(Store::default()));
         view.create(other, b"x").unwrap();

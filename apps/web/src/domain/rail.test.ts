@@ -20,6 +20,7 @@ function board(n: number, deps: [number, number][]) {
       description: "",
       done_at: null,
       dropped: false,
+      starred: false,
       start: null,
       due: null,
       sort_key: `a${String(i).padStart(3, "0")}`,

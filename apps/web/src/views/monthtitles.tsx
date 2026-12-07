@@ -1,14 +1,17 @@
 // The calendar's month with titles (docs/ui/calendar.md): six weeks of days edge to edge, each with what is on
 // it as the time grid's labels, instead of dots and the tint of what was done.
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { useView } from "../session";
 import { openMain } from "../desktop";
+import { counted, countedText, occurrences } from "../domain/anniversary";
 import { cmp } from "../domain/board";
+import { rgbOf, roles } from "../domain/color";
 import { fit, weekBlocks } from "../domain/timegrid";
 import { useWide } from "../ui/hooks";
 import { DayNote, daySpoken, useHolidayMarks } from "./daynote";
 import { useTaskActions } from "./actions";
+import { calendarHex } from "./folder-look";
 import { DayBlock, keyOf } from "./timegrid";
 
 /** A title's line, `.tg-label`'s with the gap above it. */
@@ -43,6 +46,9 @@ export function MonthTitles({
   const actions = useTaskActions();
   const marks = useHolidayMarks();
   const blocks = weekBlocks(board, days, now);
+  // The days counted that fall on these ([日子](../design.md#形象)): a line of their own on top of the
+  // titles, faint, since they are nothing to tick.
+  const annivs = occurrences(board.extrasOf("anniversary"), days);
   const grid = useRef<HTMLDivElement>(null);
   // As many lines as there is room for under a day's number, one at least: the days are as high as each
   // other. The first is another one in another month, the grid the same.
@@ -64,7 +70,8 @@ export function MonthTitles({
       {days.map((d) => {
         // Those with a time first, as the agenda has them.
         const list = [...blocks.get(d)!].sort((a, b) => cmp(a.time ?? "24:00", b.time ?? "24:00"));
-        const { shown, merged } = fit(list, room);
+        const days0 = annivs.get(d) ?? [];
+        const { shown, merged } = fit(list, Math.max(1, room - days0.length));
         const classes = [Number(d.slice(5, 7)) - 1 === month ? "" : "out", d === today ? "today" : "", d === picked ? "picked" : ""].filter(Boolean);
         return (
           <div
@@ -91,16 +98,24 @@ export function MonthTitles({
               <span className="cal-num">{Number(d.slice(8))}</span>
               <DayNote date={d} marks={marks} />
             </button>
-            {shown.map((b) =>
-              precise ? (
+            {days0.map((a) => (
+              <span key={a.id} className="tg-label anniv" title={countedText(counted(a, today))}>
+                {a.title}
+              </span>
+            ))}
+            {shown.map((b) => {
+              // Its folder's colour, one of the folder's own or of the nearest above it that has one.
+              const hex = calendarHex(board, b.task.folder_id);
+              const tint = hex ? { ...roles(hex), rgb: rgbOf(hex).join(",") } : null;
+              return precise ? (
                 // Tab goes through the picked day's alone, the arrow keys to the others.
-                <DayBlock key={keyOf(b)} block={b} now={now} actions={actions} label tabIndex={d === picked ? 0 : -1} />
+                <DayBlock key={keyOf(b)} block={b} now={now} actions={actions} label tint={tint ?? undefined} tabIndex={d === picked ? 0 : -1} />
               ) : (
-                <span key={keyOf(b)} className={`tg-label ${b.look}`}>
+                <span key={keyOf(b)} className={`tg-label ${b.look}${tint ? " fc" : ""}`} style={tint ? ({ "--fc-light": tint.light, "--fc-dark": tint.dark, "--fc-rgb": tint.rgb } as CSSProperties) : undefined}>
                   {b.task.title}
                 </span>
-              ),
-            )}
+              );
+            })}
             {merged.length > 0 &&
               (fill ? (
                 <button type="button" className="tg-label more" tabIndex={d === picked ? 0 : -1} onClick={() => void openMain(`/calendar?view=month&on=${d}`)}>

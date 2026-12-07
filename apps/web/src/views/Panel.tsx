@@ -93,8 +93,12 @@ export function Panel() {
   useEffect(() => {
     if (!elsewhere) return;
     void openMain(location);
-    history.back();
-  }, [elsewhere, location]);
+    // A widget cannot step back out of it: left there it draws nothing, which on a desktop is a window
+    // still there but not to be seen or closed but by a restart. It goes back to what is next instead;
+    // the main window has opened what was asked for.
+    if (inWidget) navigate("/", { replace: true });
+    else history.back();
+  }, [elsewhere, location, navigate]);
   useEffect(() => {
     if (!elsewhere) localStorage.setItem(PAGE, path);
   }, [elsewhere, path]);
@@ -122,8 +126,9 @@ export function Panel() {
         ) : (
           <>
             <Pages path={path} />
-            <span className="hero-actions">
-              {(next || agenda) && <NextFilter />}
+            {/* 小组件顶上这一行整行都能拖动窗口，所以按钮自己按下时不让它传上去，免得点一下变成拖窗口。 */}
+            <span className="hero-actions" onMouseDown={(e) => e.stopPropagation()}>
+              {(next || agenda) && <NextFilter now={now} />}
               <Tip label="在主窗口打开">
                 <button className="icon-btn" onClick={() => void openMain(mainPath)}>
                   <Icon of={AppWindow} />
@@ -184,7 +189,7 @@ function Pages({ path }: { path: string }) {
   };
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className="panel-pages">
+      <DropdownMenu.Trigger className="panel-pages" onMouseDown={(e) => e.stopPropagation()}>
         <span className="truncate">
           <PanelPageName path={path} />
         </span>
@@ -230,7 +235,7 @@ export function PanelOut({ failed }: { failed?: string }) {
     <div className="panel-out">
       {failed && <p>{failed}</p>}
       <button className="filled-btn" onClick={() => void openMain("/")}>
-        {failed ? "打开 NextTodo" : "打开 NextTodo 登录"}
+        {failed ? "打开 HyTodo" : "打开 HyTodo 登录"}
       </button>
     </div>
   );

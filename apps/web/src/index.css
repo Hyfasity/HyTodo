@@ -10,6 +10,14 @@
 @import "./styles/dates.css" layer(components);
 @import "./styles/drag.css" layer(components);
 @import "./styles/sharing.css" layer(components);
+@import "./styles/dashboard.css" layer(components);
+@import "./styles/gantt.css" layer(components);
+@import "./styles/extras.css" layer(components);
+@import "./styles/dates-page.css" layer(components);
+@import "./styles/habits.css" layer(components);
+@import "./styles/focus.css" layer(components);
+@import "./styles/focus-mini.css" layer(components);
+@import "./styles/mascot.css" layer(components);
 
 /* Colors as Tailwind utilities (`text-primary`, `bg-surface-container` …); the values follow the theme. */
 @theme inline {

@@ -1,0 +1,7 @@
+/* 「接下来」里的「快到了」：7 天内的日子，不打勾（docs/ui/dates.md）。 */
+
+.anniv-soon { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 13px; color: var(--on-surface); }
+.anniv-soon > svg { flex: none; color: var(--primary); }
+.anniv-soon span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anniv-soon b { flex: none; font-size: 12px; font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; }
+.anniv-soon + .anniv-soon { border-top: 1px solid var(--outline-variant); }

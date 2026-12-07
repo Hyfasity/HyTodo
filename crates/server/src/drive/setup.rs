@@ -53,7 +53,7 @@ pub(crate) struct Pointer {
 
 impl Pointer {
     pub(super) fn read(bytes: &[u8]) -> Result<Pointer, Trouble> {
-        let not_ours = |_| Trouble::Unreadable("网盘的文件夹里有不是 NextTodo 写的 nexttodo.json".into());
+        let not_ours = |_| Trouble::Unreadable("网盘的文件夹里有不是 HyTodo 写的 nexttodo.json".into());
         if serde_json::from_slice::<Format>(bytes).map_err(not_ours)?.format > FORMAT {
             return Err(Trouble::NewerVersion);
         }
@@ -338,7 +338,7 @@ fn failed(f: Failed) -> ApiError {
 }
 
 /// Checks that `remote` can be synced through, writing where nothing is only (docs/local/drive.md#开启),
-/// and reads what `nexttodo.json` says, if it is there. Without it, the folder is to be NextTodo's
+/// and reads what `nexttodo.json` says, if it is there. Without it, the folder is to be HyTodo's
 /// alone: what is cleared there later goes by name.
 pub(super) fn probe(r: &dyn Remote) -> Result<Option<Pointer>, ApiError> {
     r.mkdir("").map_err(failed)?;
@@ -351,7 +351,7 @@ pub(super) fn probe(r: &dyn Remote) -> Result<Option<Pointer>, ApiError> {
         return Err(ApiError::invalid("这个网盘不能用来同步：同时写入时会互相覆盖", None));
     }
     let Some(bytes) = r.get(POINTER).map_err(failed)? else {
-        // What NextTodo leaves in a folder of its own: `tmp/`, and generations made halfway.
+        // What HyTodo leaves in a folder of its own: `tmp/`, and generations made halfway.
         if r.list("").map_err(failed)?.iter().any(|name| name != "tmp" && !super::generation(name)) {
             return Err(ApiError::invalid("这个文件夹里有其他文件，请换一个空文件夹或新的文件夹名", Some("folder".into())));
         }

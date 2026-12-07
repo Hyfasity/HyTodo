@@ -79,7 +79,7 @@ async fn export(t: &TestApp, secret: &str) -> Vec<u8> {
     let req = Request::builder().uri("/api/v1/export?today=2026-11-25").header(header::AUTHORIZATION, format!("Bearer {secret}"));
     let (status, headers, bytes) = t.raw(req, Body::empty()).await;
     assert_eq!(status, StatusCode::OK, "{}", String::from_utf8_lossy(&bytes));
-    assert_eq!(headers[header::CONTENT_DISPOSITION], "attachment; filename*=UTF-8''NextTodo-alice-2026-11-25.tar");
+    assert_eq!(headers[header::CONTENT_DISPOSITION], "attachment; filename*=UTF-8''HyTodo-alice-2026-11-25.tar");
     bytes
 }
 
@@ -323,16 +323,16 @@ async fn an_import_that_wont_do_adds_nothing() {
             "备份里有多个用户，不能导入",
         ),
         ("DELETE FROM users", "备份里没有数据"),
-        ("PRAGMA user_version = 100000", "备份来自更新版本的 NextTodo，请先更新服务端"),
+        ("PRAGMA user_version = 100000", "备份来自更新版本的 HyTodo，请先更新服务端"),
         // Folders in one another, shared as the live data's are read; and dependencies round in a circle.
         (
             "INSERT INTO members (folder_id, user_id) SELECT id, (SELECT id FROM users) FROM folders WHERE name = '工作';
              UPDATE folders SET parent_id = (SELECT id FROM folders WHERE name = '周报') WHERE name = '工作'",
-            "这不是 NextTodo 的备份，或者文件已损坏",
+            "这不是 HyTodo 的备份，或者文件已损坏",
         ),
         (
             "INSERT INTO dependencies (before_id, after_id, owner_id, created_at) SELECT after_id, before_id, owner_id, created_at FROM dependencies",
-            "这不是 NextTodo 的备份，或者文件已损坏",
+            "这不是 HyTodo 的备份，或者文件已损坏",
         ),
     ];
     for (sql, message) in edits {
@@ -348,7 +348,7 @@ async fn an_import_that_wont_do_adds_nothing() {
     let mut body = uploaded.clone();
     body["database"] = id().into();
     t.upload(&me, body["database"].as_str().unwrap(), "application/vnd.sqlite3", b"not a database").await;
-    refused(import(&t, &me, &id(), &body).await, "这不是 NextTodo 的备份，或者文件已损坏");
+    refused(import(&t, &me, &id(), &body).await, "这不是 HyTodo 的备份，或者文件已损坏");
 
     let snap = t.snapshot(&me).await;
     assert_eq!((snap["tasks"].as_array().unwrap().len(), snap["folders"].as_array().unwrap().len()), (0, 0));

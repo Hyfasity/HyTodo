@@ -128,7 +128,7 @@ impl Cx<'_> {
         let shared = |list: &[Effect]| -> Vec<Effect> {
             list.iter()
                 .filter(|e| match e {
-                    Effect::AiJob(_) | Effect::Person(_) | Effect::Prefs(_) => false,
+                    Effect::AiJob(_) | Effect::Person(_) | Effect::Prefs(_) | Effect::Extra(_) => false,
                     Effect::Attachment(Change::Created(a) | Change::Deleted(a) | Change::Updated { before: a, .. }) => {
                         !jobs.contains(&a.id)
                     }
@@ -238,6 +238,7 @@ impl Cx<'_> {
                             description,
                             done_at,
                             dropped,
+                            starred,
                             start,
                             start_time,
                             start_reminders,
@@ -357,6 +358,23 @@ impl Cx<'_> {
                 // Starting, failing and retrying are the job's own course, not undone; nor are names and
                 // settings (docs/ui/settings.md#跟着账号的设置).
                 Effect::AiJob(Change::Updated { .. }) | Effect::Person(_) | Effect::Prefs(_) => {}
+                // One of the user's own extras: made ones go, ones taken away come back, and ones
+                // changed go back as they were unless they have changed again since.
+                Effect::Extra(Change::Created(x)) => {
+                    if store::load_extra(self.c, x.id())?.is_some_and(|(_, owner)| owner == self.user) {
+                        self.delete_extra(x.id())?;
+                    }
+                }
+                Effect::Extra(Change::Deleted(x)) => {
+                    if store::load_extra(self.c, x.id())?.is_none() {
+                        self.put_extra(x.clone())?;
+                    }
+                }
+                Effect::Extra(Change::Updated { before, after }) => {
+                    if store::load_extra(self.c, before.id())?.is_some_and(|(cur, owner)| owner == self.user && cur == after) {
+                        self.put_extra(before.clone())?;
+                    }
+                }
                 Effect::Share(change) => {
                     let (folder, b, a) = match change {
                         Change::Created(a) => (a.folder_id, Vec::new(), a.members),

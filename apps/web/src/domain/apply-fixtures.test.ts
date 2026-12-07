@@ -40,6 +40,7 @@ function given(c: Case): Data {
       description: "",
       done_at: null,
       dropped: false,
+      starred: false,
       start: null,
       due: null,
       sort_key: keys[i],

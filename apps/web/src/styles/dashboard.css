@@ -1,0 +1,121 @@
+/* The dashboard (views/Dashboard.tsx): the rings, the counts, the fortnight, and where the open work
+   sits. Made of what the board already has; nothing of its own is kept. Two columns, the clock down the
+   left, and on the right the counts with the fortnight and the folders under them; below, the days and
+   the work to do. The clock has a column of its own: it is taller than the counts, and stretching the
+   counts to its height left them hollow (docs/ui.md#仪表盘). */
+.dash { --dash-minute: #C2417E; --dash-urgent-bg: rgba(241, 162, 1, .16); display: grid; gap: 6px; align-content: start; }
+/* 左边时钟，右边一叠：数字卡、然后近两周与文件夹并排。时钟多高都不再撑高右边那一叠。 */
+.dash-main { display: grid; gap: 6px; align-items: stretch; grid-template-columns: 268px minmax(0, 1fr); }
+.dash-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dash-pair { display: grid; flex: 1; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 分钟那只环的颜色没有现成的：base.css 的四个留给图例里的年、月、日、时；紧急不紧急的底色也没有现成的。 */
+:root[data-theme="dark"] .dash { --dash-minute: #FF8FB8; --dash-urgent-bg: rgba(255, 192, 120, .16); }
+@media (max-width: 1180px) {
+  .dash-main { grid-template-columns: 240px minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .dash-main { grid-template-columns: minmax(0, 1fr); }
+  .dash-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 顶上那一行：一句问候，一句现在能做几项。不占卡片，就横在标题下面。 */
+.dash-hey { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; margin: 0 0 1px; padding: 0 2px; }
+.dash-hey b { font-size: 14px; font-weight: 600; color: var(--on-surface); }
+.dash-hey small { font-size: 12px; color: var(--on-surface-variant); }
+
+/* The rings: the minute, the hour, the day and the month, out to in, with the time running in the
+   middle. The minute's laps once an hour, so each second brings it a small step forward — seen, but
+   never a blur. */
+.dash-clock { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 7px; padding: 11px; border-radius: 16px; background: var(--group-bg); box-shadow: var(--shadow-1); }
+.dash-ring-wrap { position: relative; width: 100%; max-width: min(210px, 100%); aspect-ratio: 1; display: grid; place-items: center; }
+.dash-ring-svg { width: 100%; height: 100%; display: block; }
+/* 一秒一跳：环是"咔"地跳一小格，不是匀着滑过去——钟表是走格子的，不是扫过去的。
+   跳的节拍由页面里那个对齐整秒的延时给，这里绝不能加过渡。 */
+.dash-ring-svg circle[stroke-dasharray] { transition: none; }
+.dash-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
+.dash-ring-mid strong { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--on-surface); }
+.dash-ring-mid strong em { margin-left: 3px; font-size: 12px; font-weight: 500; font-style: normal; color: var(--outline); }
+.dash-ring-mid span { font-size: 11.5px; color: var(--on-surface-variant); }
+/* 第几天在圆环下面一行：最里面那圈只有一指宽，再塞一行字就压在环上了。 */
+.dash-year-day { margin: 0; font-size: 11px; color: var(--outline); font-variant-numeric: tabular-nums; }
+.dash-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.dash-legend li { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 1px 5px; border-radius: 7px; background: var(--surface-low); font-size: 11.5px; color: var(--on-surface-variant); }
+.dash-legend li > span { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.dash-legend i { width: 7px; height: 7px; border-radius: 50%; }
+.dash-legend b { color: var(--on-surface); font-variant-numeric: tabular-nums; }
+
+.dash-stats { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); align-items: stretch; gap: 8px; }
+@media (max-width: 1000px) { .dash-stats { grid-template-columns: minmax(0, 1fr); } }
+.dash-stat-row { display: grid; flex: 1 1 420px; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; border-radius: 12px; background: var(--group-bg); box-shadow: var(--shadow-1); }
+@media (max-width: 1000px) { .dash-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 数字卡压扁：标签在上、数字在下，整块**上下居中**，不贴着底；一行就是这一块的高度，
+   不再空着半张脸。它和右边四格拼起来的总高一样（同一行，各自撑满），两边才像一对
+   （docs/ui.md#仪表盘）。 */
+.dash-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 10px; border-left: 1px solid var(--outline-variant); text-align: center; }
+.dash-stat:first-child { border-left: none; }
+.dash-stat span { font-size: 11px; color: var(--outline); white-space: nowrap; }
+.dash-stat b { font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--on-surface); }
+.dash-stat.late b { color: var(--error); }
+
+/* 四象限：星标算重要，逾期或今天到期算紧急，2×2 贴在数字卡右边。两行由这块的高度平分，
+   上下两行不再空出老大一条缝；交界正中压一个圆心，四格的字都朝外侧的角上排。 */
+.dash-quad { position: relative; display: grid; flex: 1 1 auto; gap: 4px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.dash-quad-cell { display: flex; flex-direction: column; gap: 0; min-height: 30px; min-width: 0; padding: 3px 11px; border-radius: 10px; }
+.dash-quad-cell span { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.dash-quad-cell b { font-size: 16px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dash-quad-cell.q1 { align-items: flex-start; justify-content: space-between; background: var(--error-container); color: var(--error); }
+/* 主色的实色写在浅底上不够读，取它的容器与容器上的字，仍是那一抹蓝。 */
+.dash-quad-cell.q2 { align-items: flex-end; justify-content: space-between; text-align: right; background: var(--primary-container); color: var(--on-primary-container); }
+.dash-quad-cell.q3 { align-items: flex-start; justify-content: flex-end; background: var(--dash-urgent-bg); color: var(--warn); }
+.dash-quad-cell.q4 { align-items: flex-end; justify-content: flex-end; text-align: right; background: var(--surface-low); color: var(--on-surface-variant); }
+/* 圆心：底色同页面上的卡，外面一圈 3px 的高面环加柔和阴影，像是四块拼起来的圆心。 */
+.dash-quad-core { position: absolute; left: 50%; top: 50%; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--group-bg); border: 3px solid var(--surface-high); box-shadow: var(--shadow-3); transform: translate(-50%, -50%); pointer-events: none; }
+.dash-quad-core b { font-size: 13px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--on-surface); }
+.dash-quad-core small { font-size: 8px; line-height: 1.1; color: var(--outline); }
+
+.dash-card { display: flex; flex-direction: column; padding: 8px 11px 7px; border-radius: 12px; background: var(--group-bg); box-shadow: var(--shadow-1); }
+.dash-card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
+
+/* The fortnight: a bar each day, the tallest the fullest, filling the card. Its height is what gives
+   way first when the page has to fit a 1512×900 window without a scroll. */
+.dash-bars { display: flex; flex: 1; align-items: flex-end; gap: 4px; min-height: 56px; border-bottom: 2px solid var(--surface-container); }
+.dash-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.dash-bar i { display: block; width: 100%; min-height: 3px; border-radius: 4px 4px 2px 2px; background: var(--primary); opacity: .32; transition: opacity .15s; }
+.dash-bar:hover i { opacity: .6; }
+.dash-bar.on i { opacity: 1; }
+.dash-ends { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--outline); }
+
+/* The work to do, in as many columns as fit, so that the card is not left half empty. */
+/* 「现在能做的」四行四列：一页十六项，多了翻页。 */
+.dash-rows-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dash-rows-head h2 { margin: 0; }
+.dash-pager { display: flex; align-items: center; gap: 2px; color: var(--on-surface-variant); }
+.dash-pager button { display: grid; width: 22px; height: 22px; border-radius: 7px; place-items: center; }
+.dash-pager button:hover:not(:disabled) { background: var(--press); }
+.dash-pager button:disabled { opacity: .3; cursor: default; }
+.dash-pager small { min-width: 30px; font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.dash-hurry { margin: 8px 0 0; font-size: 11.5px; color: var(--outline); }
+.dash-rows { display: grid; gap: 1px 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .dash-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .dash-rows { grid-template-columns: minmax(0, 1fr); } }
+.dash-empty { margin: 0; padding: 6px 2px; font-size: 12px; color: var(--outline); }
+
+/* Where the open work sits, a bar each folder in its own colour. */
+.dash-split { display: flex; flex-direction: column; flex: 1; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dash-split li { display: grid; grid-template-columns: minmax(52px, 88px) minmax(0, 1fr) 22px; align-items: center; gap: 8px; }
+.dash-split-name { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; color: var(--on-surface); }
+.dash-split-track { height: 7px; border-radius: 4px; background: var(--surface-container); }
+.dash-split-track i { display: block; height: 100%; border-radius: 4px; }
+.dash-split b { font-size: 12px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; color: var(--on-surface-variant); }
+
+/* 仪表盘的「倒数日」：一行五个，名称、数字、单位竖着排、各自居中，压到一张卡也就一行高。
+   窄屏放不下五个就退成三列、两列。 */
+.dash-days { padding: 5px 11px 4px; }
+.dash-days h2 { margin-bottom: 4px; }
+.dash-day-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dash-day-list li { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 3px 8px; border-radius: 10px; background: var(--surface-low); text-align: center; }
+.dash-day-list a { overflow: hidden; max-width: 100%; font-size: 13px; line-height: 1.2; color: var(--on-surface); text-overflow: ellipsis; white-space: nowrap; }
+.dash-day-list b { font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--primary); font-variant-numeric: tabular-nums; }
+.dash-day-list small { font-size: 10.5px; line-height: 1.15; color: var(--outline); }
+@media (max-width: 860px) { .dash-day-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .dash-day-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

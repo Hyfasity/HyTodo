@@ -36,6 +36,10 @@ pub struct Task {
     /// Given up rather than done (docs/design.md#放弃); only once it has ended.
     #[serde(default)]
     pub dropped: bool,
+    /// Kept in sight, starred (docs/design.md#星标): it comes first where the lists gather what is
+    /// starred. Only the user who keeps it sees it.
+    #[serde(default)]
+    pub starred: bool,
     /// The day it can start: it waits until then (docs/design/dates.md#开始时间). Not after the due date.
     #[serde(default)]
     pub start: Option<Date>,

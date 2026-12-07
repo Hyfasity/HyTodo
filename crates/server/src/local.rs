@@ -37,7 +37,7 @@ pub enum StartError {
 impl std::fmt::Display for StartError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            StartError::Locked => f.write_str("NextTodo 的另一个进程还在运行"),
+            StartError::Locked => f.write_str("HyTodo 的另一个进程还在运行"),
             StartError::Failed(e) => write!(f, "{e:#}"),
         }
     }
@@ -164,7 +164,7 @@ impl Local {
         let (dir, files) = (self.dir.clone(), self.state.files.clone());
         tokio::task::spawn_blocking(move || {
             if to.parent().context("备份文件的路径无效")?.canonicalize()?.starts_with(dir.canonicalize()?) {
-                anyhow::bail!("备份不能放在 NextTodo 的数据目录里");
+                anyhow::bail!("备份不能放在 HyTodo 的数据目录里");
             }
             backup::write(&dir, &files, &to)
         })

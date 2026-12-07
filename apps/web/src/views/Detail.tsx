@@ -1,12 +1,14 @@
 // A task's details: title, folder, who is to do it, due date, description, attachments, what it
 // waits for and what waits for it.
 
-import { ArrowUpRight, Calendar, CalendarCheck, CalendarClock, Folder as FolderIcon, KeyRound, type LucideIcon, Plus, Repeat, User, Users, X } from "lucide-react";
+import { ArrowUpRight, Calendar, CalendarCheck, CalendarClock, Flame, Folder as FolderIcon, KeyRound, type LucideIcon, Plus, Repeat, Star, User, Users, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { Attachment } from "../api/types/Attachment";
+import type { Extra } from "../api/types/Extra";
 import type { Completion } from "../api/types/Completion";
 import type { MutationId } from "../api/types/MutationId";
+import type { Op } from "../api/types/Op";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import type { TaskFields } from "../domain/apply";
@@ -17,7 +19,7 @@ import { daysBefore, doneToday, repeatText, skippable } from "../domain/repeat";
 import { draggingFiles, filesIn, reference } from "../attach";
 import { checkDescription } from "../domain/text";
 import { useCommit, useSession, useUndo, useView } from "../session";
-import { Check } from "../ui/controls";
+import { Box, Check } from "../ui/controls";
 import { Modal, Tip, useFeedback } from "../ui/feedback";
 import { useWide } from "../ui/hooks";
 import { Icon } from "../ui/icons";
@@ -36,13 +38,34 @@ import { source, Title, DescriptionSection } from "./detail-text";
 
 const STATUS = { ready: "可做", waiting: "等待中", done: "已完成", dropped: "已放弃" };
 
-type Panel = "folder" | "assignees" | "start" | "due" | "pred" | "succ" | "completions" | "doneAt" | null;
+/** 一条习惯（docs/design/extras.md#习惯）。 */
+type Habit = Extract<Extra, { kind: "habit" }>;
+
+type Panel = "folder" | "assignees" | "start" | "due" | "pred" | "succ" | "completions" | "doneAt" | "habit" | null;
 
 /** Who made a change, followed by a space before the Chinese. */
 const who = (board: Board, user: string, via: string | null) => {
   const s = source(board, user, via);
   return s ? `${s} ` : "";
 };
+
+/** 这件事关联的那条习惯：归档了的不算，和列表里一样看不见。 */
+function habitOf(board: Board, id: TaskId): Habit | undefined {
+  return board.extrasOf("habit").find((h) => !h.archived && h.task_ids?.includes(id));
+}
+
+/** 一件事最多关联一条习惯：选了新的，旧的那条把它去掉。几处改动一次提交，撤销一起走。 */
+function linkHabit(board: Board, id: TaskId, habit: Habit | null, commit: ReturnType<typeof useCommit>) {
+  const ops: Op[] = [];
+  for (const h of board.extrasOf("habit")) {
+    const had = !!h.task_ids?.includes(id);
+    const want = h.id === habit?.id;
+    if (had === want) continue;
+    const ids = want ? [...(h.task_ids ?? []), id] : (h.task_ids ?? []).filter((one) => one !== id);
+    ops.push({ op: "extra.put", extra: { ...h, task_ids: ids } });
+  }
+  if (ops.length) commit(ops);
+}
 
 /** `closing`: the desktop pane is sliding away with this task still in it. Its panels close at once,
  * so their focus trap does not hold on to focus that has moved on, such as to a quick add. */
@@ -111,6 +134,17 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
             {t.number > 0 && <span className="tabular-nums">{board.label(t)}</span>}
           </div>
         </div>
+        <Tip label={t.starred ? "取消星标" : "加星标"}>
+          <button
+            type="button"
+            className={`icon-btn star-btn${t.starred ? " on" : ""}`}
+            aria-pressed={t.starred}
+            aria-label={t.starred ? "取消星标" : "加星标"}
+            onClick={() => update({ starred: !t.starred })}
+          >
+            <Icon of={Star} size={19} />
+          </button>
+        </Tip>
         {onClose && (
           <Tip label="关闭">
             <button className="icon-btn" onClick={onClose}>
@@ -205,6 +239,14 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
           onClick={() => setPanel("due")}
         />
         {t.done_at === null && <ReminderRow task={t} now={now} update={update} />}
+        {/* 关联打卡：这件事做完的那天，习惯自己打上勾（docs/design/extras.md#习惯）。 */}
+        <Prop
+          icon={Flame}
+          label="关联打卡"
+          value={habitOf(board, t.id)?.title ?? "未关联"}
+          cls={habitOf(board, t.id) ? "" : "muted"}
+          onClick={() => setPanel("habit")}
+        />
         {t.due?.repeat && <Prop icon={Repeat} label="重复" value={repeatText(t.due.repeat, t.due.date, now)} onClick={() => setPanel("due")} />}
         {(t.due?.repeat || t.completions) && (
           <Prop
@@ -318,8 +360,17 @@ export function Detail({ id, now, closing, onClose }: { id: TaskId; now: Date; c
           onClose={() => setPanel(null)}
         />
       )}
-      {(panel === "pred" || panel === "succ") && (
-        <TaskPicker
+      {panel === "habit" && (
+        <HabitPicker
+          task={t}
+          onPick={(habit) => {
+            linkHabit(board, t.id, habit, commit);
+            setPanel(null);
+          }}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      {(panel === "pred" || panel === "succ") && (        <TaskPicker
           task={t}
           dir={panel}
           onPick={(o) => (panel === "pred" ? actions.link(o.id, t.id) : actions.link(t.id, o.id))}
@@ -560,5 +611,35 @@ function Links({ board, list, onOpen, onRemove, onAdd, add }: { board: Board; li
         </div>
       </button>
     </div>
+  );
+}
+
+/** 挑一条习惯关联上：这件事做完的那天，习惯自己打上勾（docs/design/extras.md#习惯）。 */
+function HabitPicker({ task, onPick, onClose }: { task: Task; onPick(habit: Habit | null): void; onClose(): void }) {
+  const { board } = useView();
+  const linked = habitOf(board, task.id);
+  const habits = board.extrasOf("habit").filter((h) => !h.archived);
+  const row = (habit: Habit | null) => {
+    const on = habit ? linked?.id === habit.id : !linked;
+    return (
+      <button key={habit?.id ?? "none"} className="row" role="radio" aria-checked={on} onClick={() => onPick(habit)}>
+        <div className="row-inner">
+          <span className="folder-main">
+            <span>{habit?.title ?? "不关联"}</span>
+          </span>
+          <Box checked={on} />
+        </div>
+      </button>
+    );
+  };
+  return (
+    <Modal title="关联打卡" onClose={onClose}>
+      <p className="picker-note">选一条习惯：这件事做完的那天，它自己打上勾。</p>
+      <div className="group picker">
+        {row(null)}
+        {habits.map(row)}
+      </div>
+      {!habits.length && <p className="empty">还没有习惯。在「习惯」里先加一条。</p>}
+    </Modal>
   );
 }

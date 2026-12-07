@@ -142,7 +142,7 @@ async fn a_database_with_more_users_is_not_opened() {
 
 #[tokio::test]
 async fn a_database_not_ours_or_from_a_newer_version_is_left_alone() {
-    for (version, error) in [(99, "数据来自更新版本的 NextTodo，请先更新 App"), (-1, "数据库损坏")] {
+    for (version, error) in [(99, "数据来自更新版本的 HyTodo，请先更新 App"), (-1, "数据库损坏")] {
         let dir = data_dir();
         std::fs::create_dir_all(dir.join("db")).unwrap();
         let c = Connection::open(db_file(&dir)).unwrap();
@@ -255,7 +255,7 @@ async fn a_backup_replaces_the_data_with_a_new_epoch_and_the_data_replaced_is_ke
     local.backup(file.clone()).await.unwrap();
     // Not over the database, nor anywhere else in the data directory.
     for into in [db_file(&mine), mine.join("backup.db")] {
-        assert_eq!(local.backup(into).await.unwrap_err().to_string(), "备份不能放在 NextTodo 的数据目录里");
+        assert_eq!(local.backup(into).await.unwrap_err().to_string(), "备份不能放在 HyTodo 的数据目录里");
     }
     add(&local, &session, "备份后").await;
 
@@ -334,7 +334,7 @@ async fn a_backup_has_the_attachments_files_and_a_tar_with_anything_else_is_refu
     ];
     for tar in odd.iter().chain(&cuts) {
         let e = nexttodo_server::backup::prepare(&other, tar).unwrap_err();
-        assert_eq!(e.to_string(), "这不是 NextTodo 的备份，或者文件已损坏", "{}", tar.display());
+        assert_eq!(e.to_string(), "这不是 HyTodo 的备份，或者文件已损坏", "{}", tar.display());
         assert!(!names(&other).contains(&"restore.part".to_owned()));
     }
 
@@ -350,7 +350,7 @@ async fn a_backup_has_the_attachments_files_and_a_tar_with_anything_else_is_refu
     // One a later version of the app wrote, of a format this one does not know.
     let newer = tar_of(&[("backup.json", br#"{"format":2}"#), ("nexttodo.db", db)]);
     let e = nexttodo_server::backup::prepare(&other, &newer).unwrap_err();
-    assert_eq!(e.to_string(), "数据来自更新版本的 NextTodo，请先更新 App");
+    assert_eq!(e.to_string(), "数据来自更新版本的 HyTodo，请先更新 App");
     clean([mine, other, file, newer].into_iter().chain(odd).chain(cuts));
 }
 
@@ -437,12 +437,12 @@ async fn a_backup_that_wont_do_changes_nothing() {
     c.execute_batch("CREATE TABLE users (id TEXT); INSERT INTO users VALUES ('x'); PRAGMA user_version = 4").unwrap();
     std::fs::copy(db_file(&two), &newer).unwrap();
     Connection::open(&newer).unwrap().pragma_update(None, "user_version", 99).unwrap();
-    let not_ours = "这不是 NextTodo 的备份，或者文件已损坏";
+    let not_ours = "这不是 HyTodo 的备份，或者文件已损坏";
     for (file, error) in [
         (source.join("text.db"), not_ours),
         (source.join("empty.db"), not_ours),
         (other, not_ours),
-        (newer, "数据来自更新版本的 NextTodo，请先更新 App"),
+        (newer, "数据来自更新版本的 HyTodo，请先更新 App"),
         (db_file(&two), "备份里有多个用户，不能在本机使用"),
         (db_file(&none), "备份里没有数据"),
     ] {

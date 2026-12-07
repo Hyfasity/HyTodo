@@ -20,7 +20,7 @@ pub struct Hidden(Mutex<Option<Instant>>);
 /// Made hidden as the app starts, so that it opens at once.
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::default())
-        .title("NextTodo")
+        .title("HyTodo")
         .inner_size(WIDTH, HEIGHT)
         .resizable(false)
         .decorations(false)

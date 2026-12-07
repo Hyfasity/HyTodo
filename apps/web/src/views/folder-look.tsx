@@ -55,6 +55,7 @@ import type { FolderIcon } from "../api/types/FolderIcon";
 import type { FolderId } from "../api/types/FolderId";
 import type { Board } from "../domain/board";
 import { type Hex, parseHex, roles } from "../domain/color";
+import { ganttRoot, projectHexOn, projectUnder } from "../gantt-settings";
 import { useCommit, useUndo } from "../session";
 import { Modal, useFeedback } from "../ui/feedback";
 import { ColorPicker } from "../ui/color-picker";
@@ -86,6 +87,29 @@ const PRESET_HEX = new Map<string, Hex>(PRESETS.map(([key, , hex]) => [key, hex]
 
 /** The colour `color` is, as `#rrggbb`: none for a preset of a newer version than this. */
 const hexOfColor = (color: string) => PRESET_HEX.get(color) ?? (color.startsWith("#") ? parseHex(color) : null);
+
+/** Folder `f`'s colour as `#rrggbb`: its own, or the nearest one above it that has one, a subtree being
+ * one colour and its subfolders not told again; null for none. */
+export function folderHex(board: Board, f: FolderId | null): Hex | null {
+  let id = f;
+  for (let up = 0; id && up < 64; up++) {
+    const folder = board.folder(id);
+    if (!folder) return null;
+    const hex = folder.color ? hexOfColor(folder.color) : null;
+    if (hex) return hex;
+    id = folder.parent_id;
+  }
+  return null;
+}
+
+/** 日历上这一格、这一块用什么色：甘特图里项目之下的，用那个项目自己的颜色（和甘特图里同一个）；
+ * 其余按文件夹自己的颜色。文件夹图标的颜色仍然不进甘特图（docs/ui/gantt.md#颜色）。 */
+export function calendarHex(board: Board, f: FolderId | null): Hex | null {
+  const root = ganttRoot(board);
+  const project = root && f ? projectUnder(board, root, f) : null;
+  if (root && project) return projectHexOn(board, root, project) as Hex;
+  return folderHex(board, f);
+}
 
 /** The user's own colour, if `color` is one. */
 const ownColor = (color: FolderColor | null) => (color?.startsWith("#") ? parseHex(color) : null);

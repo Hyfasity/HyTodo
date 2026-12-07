@@ -1,20 +1,22 @@
 :root {
-  /* The default accent's primary, which its swatch shows too; the others are made in theme.ts. */
-  --accent-emerald: #1B6B51;
+  /* The default accent's primary, which its swatch shows too; the others are made in theme.ts. It keeps
+     the name `emerald`, which the server and the phones have in accounts already; what it draws is the
+     blue of the OOS dashboard (docs/ui.md#颜色). */
+  --accent-emerald: #3978E9;
   --primary: var(--accent-emerald); --on-primary: #FFFFFF;
-  --primary-container: #A6F2D1; --on-primary-container: #002116;
-  --secondary-container: #CEE9DB; --on-secondary-container: #082016;
-  --surface: #F5FBF6; --group-bg: #FFFFFF;
-  --surface-low: #EFF5F0; --surface-container: #E9EFEA; --surface-high: #E4EAE5; --surface-highest: #DEE4DF;
-  --on-surface: #171D1A; --on-surface-variant: #404944;
-  --outline: #707973; --outline-variant: #BFC9C2;
-  --error: #BA1A1A; --error-container: #FFDAD6; --warn: #8A5100;
-  --inverse-surface: #2C322E; --inverse-on-surface: #ECF2ED; --inverse-primary: #8BD6B6;
-  --bar-bg: rgba(245, 251, 246, .8);
-  --press: rgba(23, 29, 26, .06);
-  --seg-on: #FFFFFF; --rail: #BFC9C2;
-  --shadow-1: 0 1px 2px rgba(23, 29, 26, .08), 0 1px 3px rgba(23, 29, 26, .06);
-  --shadow-3: 0 4px 8px rgba(23, 29, 26, .10), 0 2px 3px rgba(23, 29, 26, .08);
+  --primary-container: #DCE8FF; --on-primary-container: #0B2E6B;
+  --secondary-container: #E1E9F6; --on-secondary-container: #16233A;
+  --surface: #F4F6FA; --group-bg: #FFFFFF;
+  --surface-low: #EFF2F7; --surface-container: #E8EDF4; --surface-high: #E1E7F0; --surface-highest: #D9E1EC;
+  --on-surface: #151A24; --on-surface-variant: #5A6474;
+  --outline: #717B8B; --outline-variant: #DBE1EA;
+  --error: #A8271C; --error-container: #FFE3DE; --warn: #97600A;
+  --inverse-surface: #1E2530; --inverse-on-surface: #ECF0F6; --inverse-primary: #A8C4FF;
+  --bar-bg: rgba(244, 246, 250, .82);
+  --press: rgba(21, 26, 36, .07);
+  --seg-on: #FFFFFF; --rail: #D9E1EC;
+  --shadow-1: 0 1px 2px rgba(21, 26, 36, .07), 0 1px 3px rgba(21, 26, 36, .05);
+  --shadow-3: 0 4px 12px rgba(21, 26, 36, .10), 0 2px 4px rgba(21, 26, 36, .06);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", Roboto, "Segoe UI", "Microsoft YaHei UI", sans-serif;
   /* In the Android app, Capacitor's SystemBars writes the insets too: some WebViews say 0 for `env()`
      while the page runs under the system bars, and SystemBars cuts them down to whole pixels. */
@@ -30,24 +32,28 @@
   --ease-exit: cubic-bezier(.3, 0, .8, .15);
   /* Moving within the page: off gently, then settling. */
   --ease-move: cubic-bezier(.2, 0, 0, 1);
+  /* The dashboard's four rings: the year, the month, the day and the hour, a colour each. */
+  --dash-year: #3978E9; --dash-month: #0EB09E; --dash-day: #F1A201; --dash-hour: #A23DE4;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --accent-emerald: #8BD6B6;
-  --primary: var(--accent-emerald); --on-primary: #003827;
-  --primary-container: #00513B; --on-primary-container: #A6F2D1;
-  --secondary-container: #334B40; --on-secondary-container: #CEE9DB;
-  --surface: #0F1512; --group-bg: #1B211E;
-  --surface-low: #171D1A; --surface-container: #222825; --surface-high: #2A302D; --surface-highest: #343A37;
-  --on-surface: #DEE4DF; --on-surface-variant: #BFC9C2;
-  --outline: #89938D; --outline-variant: #3F4944;
-  --error: #FFB4AB; --error-container: #93000A; --warn: #FFB870;
-  --inverse-surface: #DEE4DF; --inverse-on-surface: #2C322E; --inverse-primary: #1B6B51;
-  --bar-bg: rgba(15, 21, 18, .78);
-  --press: rgba(222, 228, 223, .08);
-  --seg-on: #3A413D; --rail: #56605A;
+  --accent-emerald: #A8C4FF;
+  --primary: var(--accent-emerald); --on-primary: #0A1F45;
+  --primary-container: #1B3768; --on-primary-container: #D6E4FF;
+  --secondary-container: #2A3546; --on-secondary-container: #DCE4F2;
+  --surface: #0D1117; --group-bg: #171C24;
+  --surface-low: #141A22; --surface-container: #1D232C; --surface-high: #252C37; --surface-highest: #2E3743;
+  --on-surface: #DFE6EF; --on-surface-variant: #AEB9C8;
+  --outline: #8492A5; --outline-variant: #3A4453;
+  --error: #FFB4A8; --error-container: #8C2B1F; --warn: #FFC078;
+  --inverse-surface: #DFE6EF; --inverse-on-surface: #1E2530; --inverse-primary: #3978E9;
+  --bar-bg: rgba(13, 17, 23, .8);
+  --press: rgba(223, 230, 239, .08);
+  --seg-on: #333C49; --rail: #4E5B6D;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-3: 0 6px 16px rgba(0, 0, 0, .45);
+  /* The same four, lifted to be seen on the dark page. */
+  --dash-year: #6E9BFF; --dash-month: #35C9B6; --dash-day: #FFC44D; --dash-hour: #C083FF;
   color-scheme: dark;
 }
 @supports not (height: 1dvh) { :root { --dvh: 1vh; } }

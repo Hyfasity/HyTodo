@@ -52,6 +52,8 @@ function DesktopWidget() {
   const [widgets, setWidgets] = useState<Awaited<ReturnType<typeof desktopWidget.list>> | null>(null);
   useEffect(() => {
     let active = true;
+    // 记着、窗口却丢了的小组件（比如它自己关掉了）先照原样放回来：这里是它的入口，不用重启 App。
+    void desktopWidget.restore().catch((e: unknown) => snack(forUser("重新显示桌面小组件", e)));
     const refresh = async () => {
       try {
         const widgets = await desktopWidget.list();

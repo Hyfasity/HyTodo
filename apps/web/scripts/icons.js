@@ -2,11 +2,11 @@
 // and the desktop app's. Run it from apps/web with `node scripts/icons.js` after changing the logo; it
 // needs rsvg-convert (librsvg) and macOS's iconutil.
 //
-// The logo is a list as the app draws one: a rail with three tasks on it, done, ready and waiting,
-// each with its title bar. Every shape is a path, so the same drawing serves SVG and Android's
+// The logo reads as an H: two rails of three nodes, the bar between them the rail the tasks sit on.
+// The left one is done, ready and waiting, the right one their three dots. Every shape is a path, so the same drawing serves SVG and Android's
 // vector drawables, which have no circles, dashes or masks.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -16,10 +16,11 @@ const IOS = "../ios/App/App/Assets.xcassets";
 
 // ---------- the drawing, on a 1024 tile ----------
 
-const GREEN = ["#2E8E6C", "#14563F"]; // the tile's gradient, top left to bottom right
-const MINT = "#A6F2D1";
-const X = 332; // the rail
-const Y = [294, 514, 734]; // the tasks
+const BLUE = ["#5C95F4", "#2A5BC4"]; // the tile's gradient, top left to bottom right, the app's blue in between
+const PALE = "#A8C4FF"; // the tasks still waiting
+const LX = 300; // the left rail, where the tasks are ticked off
+const RX = 724; // the right rail, its mirror
+const Y = [300, 512, 720]; // the tasks
 
 const f = (n) => +n.toFixed(2);
 const pt = ([x, y]) => `${f(x)},${f(y)}`;
@@ -67,23 +68,35 @@ function checkOutline(cx, cy, r, w) {
 
 /** The shapes, back to front. `tone` is "main" or "soft"; `alpha` dims one more. */
 const SHAPES = [
-  // The rail, from inside the done task to the rings' middle lines, where the rings hide its ends.
-  { d: line([X, Y[0] + 60], [X, Y[1] - 66]), stroke: 40, cap: "butt", tone: "soft" },
-  { d: line([X, Y[1] + 66], [X, Y[2] - 66]), stroke: 40, cap: "butt", tone: "soft" },
+  // The two rails, from inside one node to the next: together with the bar between them they draw an
+  // H — the left rail what is done, ready and waiting, the right one its three dots. Same white as the
+  // nodes: a dimmer one showed as a grey stub wherever a rail met a ring.
+  { d: line([LX, Y[0] + 76], [LX, Y[1] - 72]), stroke: 34, cap: "round", tone: "main" },
+  // Stops just inside the dashed ring's band with a flat end, so it merges into a dash and nothing
+  // pokes through into the ring's hole.
+  { d: line([LX, Y[1] + 72], [LX, Y[2] - 80]), stroke: 34, cap: "round", tone: "main" },
+  { d: line([RX, Y[0] + 74], [RX, Y[1] - 70]), stroke: 34, cap: "round", tone: "main" },
+  { d: line([RX, Y[1] + 70], [RX, Y[2] - 74]), stroke: 34, cap: "round", tone: "main" },
+  // Three tasks as three bars, as the app draws one; the first and the last wait their turn, pale,
+  // and only the middle one runs across to the other rail, where the H's bar is. All three are the
+  // same length and weight, each set so the space to the node on its left equals the one on its right.
+  { d: line([423, Y[0]], [603, Y[0]]), stroke: 36, cap: "round", tone: "soft", alpha: 0.55 },
+  { d: line([423, Y[2]], [603, Y[2]]), stroke: 36, cap: "round", tone: "soft", alpha: 0.55 },
+  { d: line([431, Y[1]], [611, Y[1]]), stroke: 36, cap: "round", tone: "main" },
   // Done: a filled dot with a check cut out of it.
-  { d: circle(X, Y[0], 84) + checkOutline(X, Y[0], 84, 30), fill: true, tone: "main" },
+  { d: circle(LX, Y[0], 76) + checkOutline(LX, Y[0], 76, 30), fill: true, tone: "main" },
   // Ready: a ring.
-  { d: circle(X, Y[1], 66), stroke: 34, cap: "butt", tone: "main" },
-  // Waiting: a dashed ring, with a dash at the top over the rail's end.
-  ...[0, 1, 2, 3, 4, 5].map((i) => ({ d: arc(X, Y[2], 66, -109.1 + i * 60, -70.9 + i * 60), stroke: 28, cap: "butt", tone: "soft" })),
-  // The titles.
-  { d: line([X + 166, Y[0]], [X + 372, Y[0]]), stroke: 64, cap: "round", tone: "main", alpha: 0.45 },
-  { d: line([X + 166, Y[1]], [X + 412, Y[1]]), stroke: 64, cap: "round", tone: "main" },
-  { d: line([X + 166, Y[2]], [X + 322, Y[2]]), stroke: 64, cap: "round", tone: "soft" },
+  { d: circle(LX, Y[1], 72), stroke: 32, cap: "butt", tone: "main" },
+  // Waiting: a dashed ring, turned so the rail runs into a dash instead of a gap.
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ d: arc(LX, Y[2], 72, 257.75 + i * 45, 282.25 + i * 45), stroke: 30, cap: "butt", tone: "main" })),
+  // The other rail's three dots, as big as the rings they face.
+  { d: circle(RX, Y[0], 74), fill: true, tone: "main" },
+  { d: circle(RX, Y[1], 70), fill: true, tone: "main" },
+  { d: circle(RX, Y[2], 74), fill: true, tone: "main" },
 ];
 
-/** Colours for each use: the tile's white and mint, or one colour with the soft parts dimmed. */
-const COLOUR = { main: "#FFFFFF", soft: MINT };
+/** Colours for each use: the tile's white and pale blue, or one colour with the soft parts dimmed. */
+const COLOUR = { main: "#FFFFFF", soft: PALE };
 const MONO = (c) => ({ main: c, soft: c, softAlpha: 0.6 });
 
 // ---------- SVG ----------
@@ -105,7 +118,7 @@ function svgShapes(colour) {
 const svg = (size, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">${body}</svg>\n`;
 const place = ({ k, dx, dy }, body) => `<g transform="translate(${f(dx)} ${f(dy)}) scale(${+k.toPrecision(5)})">${body}</g>`;
 
-const GRADIENT = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${GREEN[0]}"/><stop offset="1" stop-color="${GREEN[1]}"/></linearGradient>`;
+const GRADIENT = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BLUE[0]}"/><stop offset="1" stop-color="${BLUE[1]}"/></linearGradient>`;
 const SHADOW = `<filter id="s" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-opacity=".28"/></filter>`;
 
 /** The tile with the logo. `inset` and `radius` shape the tile inside the 1024 square; `round` false
@@ -121,8 +134,8 @@ function tileSvg({ inset = 0, radius = 230, round = true, shadow = false } = {})
 /** The logo alone in one colour, fitted to a square of `size` with `pad` around it. */
 const glyphSvg = (size, pad, colour) => svg(size, place(fit(size, pad), svgShapes(colour)));
 
-// The logo's extent on the tile: the dots on the left, the longest title on the right.
-const BOX = { left: X - 84, top: Y[0] - 84, right: X + 412 + 32, bottom: Y[2] + 66 + 14 };
+// The logo's extent on the tile: the nodes on either side, from the top one to the bottom one.
+const BOX = { left: LX - 76, top: Y[0] - 76, right: RX + 74, bottom: Y[2] + 74 };
 
 /** Scale and offset that centre the logo in a square of `size` with `pad` around it. */
 function fit(size, pad) {
@@ -175,8 +188,8 @@ const background = `<?xml version="1.0" encoding="utf-8"?>
                 android:startY="18"
                 android:endX="90"
                 android:endY="90">
-                <item android:offset="0" android:color="${GREEN[0]}" />
-                <item android:offset="1" android:color="${GREEN[1]}" />
+                <item android:offset="0" android:color="${BLUE[0]}" />
+                <item android:offset="1" android:color="${BLUE[1]}" />
             </gradient>
         </aapt:attr>
     </path>
@@ -186,10 +199,40 @@ const background = `<?xml version="1.0" encoding="utf-8"?>
 // ---------- writing ----------
 
 const tmp = mkdtempSync(join(tmpdir(), "nexttodo-icons-"));
+const drawn = new Map();
+/** Draws `svg` at `size` into `out`. librsvg where it is (macOS, most Linux); elsewhere one headless
+ * Edge or Chrome render of the drawing at 1024, scaled down by Pillow, which is quick enough for the
+ * twenty sizes below and needs nothing installed. */
 const png = (svg, size, out) => {
-  const src = join(tmp, "in.svg");
-  writeFileSync(src, svg);
-  execFileSync("rsvg-convert", ["-w", String(size), "-h", String(size), "-o", out, src]);
+  try {
+    const src = join(tmp, "in.svg");
+    writeFileSync(src, svg);
+    execFileSync("rsvg-convert", ["-w", String(size), "-h", String(size), "-o", out, src]);
+    return;
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
+  let master = drawn.get(svg);
+  if (!master) {
+    const browser = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find((p) => existsSync(p));
+    if (!browser) throw new Error("没有 rsvg-convert，也没找到 Edge 或 Chrome 来画图标");
+    const src = join(tmp, `master-${drawn.size}.svg`);
+    master = join(tmp, `master-${drawn.size}.png`);
+    writeFileSync(src, svg);
+    execFileSync(browser, [
+      "--headless",
+      "--disable-gpu",
+      "--hide-scrollbars",
+      "--force-device-scale-factor=1",
+      // Transparent, not white: the tiles have rounded corners.
+      "--default-background-color=00000000",
+      "--window-size=1024,1024",
+      `--screenshot=${master}`,
+      `file:///${src.replace(/\\/g, "/")}`,
+    ], { stdio: "ignore" });
+    drawn.set(svg, master);
+  }
+  execFileSync("python", ["-c", "from PIL import Image; import sys; im = Image.open(sys.argv[1]); im.resize((int(sys.argv[2]), int(sys.argv[2])), Image.LANCZOS).save(sys.argv[3])", master, String(size), out]);
 };
 
 // Web: the rounded tile for browsers and the manifest; a full square where the system rounds it.
@@ -224,7 +267,13 @@ for (const s of [16, 32, 128, 256, 512]) {
   png(mac, s, join(set, `icon_${s}x${s}.png`));
   png(mac, s * 2, join(set, `icon_${s}x${s}@2x.png`));
 }
-execFileSync("iconutil", ["-c", "icns", "-o", `${DESKTOP}/icon.icns`, set]);
+// iconutil is macOS's; elsewhere the .icns comes from `tauri icon`, which is only right when
+// this script has not drawn a new logo — so say so.
+if (process.platform === "darwin") {
+  execFileSync("iconutil", ["-c", "icns", "-o", `${DESKTOP}/icon.icns`, set]);
+} else {
+  console.warn("icon.icns 未更新：iconutil 只有 macOS 有，先用 tauri icon 生成一次");
+}
 png(glyphSvg(36, 2, MONO("#000000")), 36, `${DESKTOP}/tray.png`);
 
 // Windows: the tile in the sizes Windows asks for, in one .ico of PNGs; the tray shows it too.

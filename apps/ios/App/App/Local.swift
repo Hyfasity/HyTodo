@@ -4,7 +4,7 @@ import Foundation
 /// reminder needs it. iOS apps cannot start afresh: to enter or leave local mode, or to replace the
 /// data, the server stops and the page loads again. One thing at a time, on `queue`.
 enum Local {
-    static let queue = DispatchQueue(label: "cn.juniexd.nexttodo.local")
+    static let queue = DispatchQueue(label: "cn.juniexd.hytodo.local")
 
     /// Capacitor's `mode`: `local` while the app is in local mode.
     private static let MODE = "mode"

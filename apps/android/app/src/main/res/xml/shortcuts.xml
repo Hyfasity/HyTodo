@@ -7,7 +7,7 @@
         android:shortcutShortLabel="@string/quick_add">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="cn.juniexd.nexttodo.QuickAddActivity"
-            android:targetPackage="cn.juniexd.nexttodo" />
+            android:targetClass="cn.juniexd.hytodo.QuickAddActivity"
+            android:targetPackage="cn.juniexd.hytodo" />
     </shortcut>
 </shortcuts>

@@ -44,18 +44,26 @@ pub(crate) const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/031_job_calendar.sql"),
     include_str!("../migrations/032_prefs.sql"),
     include_str!("../migrations/033_ai_synced.sql"),
+    include_str!("../migrations/034_job_apply.sql"),
+    include_str!("../migrations/035_job_to_tidy.sql"),
+    include_str!("../migrations/036_ai_format.sql"),
+    include_str!("../migrations/037_ai_configs.sql"),
+    include_str!("../migrations/038_ai_usage.sql"),
+    include_str!("../migrations/039_ai_settings.sql"),
+    include_str!("../migrations/040_task_starred.sql"),
+    include_str!("../migrations/041_extras.sql"),
 ];
 
 #[derive(Clone)]
 pub struct Db(Arc<Mutex<Connection>>);
 
-/// Data a newer version of NextTodo wrote, which this one can't read.
+/// Data a newer version of HyTodo wrote, which this one can't read.
 #[derive(Debug)]
 pub(crate) struct Newer;
 
 impl std::fmt::Display for Newer {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("数据来自更新版本的 NextTodo，请先更新 App")
+        f.write_str("数据来自更新版本的 HyTodo，请先更新 App")
     }
 }
 
@@ -196,7 +204,7 @@ pub fn snapshot(db: &Path, dir: &Path, now_ms: i64, keep: usize) -> anyhow::Resu
     Ok(path)
 }
 
-/// Whether the database `c` is NextTodo's and intact, of this version or an earlier one: its tables
+/// Whether the database `c` is HyTodo's and intact, of this version or an earlier one: its tables
 /// as that version's migrations make them, and nothing else. An error when it is from a newer one.
 pub(crate) fn ours(c: &Connection) -> anyhow::Result<bool> {
     let Ok(check) = c.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0)) else { return Ok(false) };
@@ -223,7 +231,7 @@ fn schema(c: &Connection) -> rusqlite::Result<Vec<(String, String, Option<String
         .collect()
 }
 
-/// Replaces the database at `db`, with the server stopped, by a copy of NextTodo's database at
+/// Replaces the database at `db`, with the server stopped, by a copy of HyTodo's database at
 /// `from`, a snapshot say. The data replaced, damaged even, is kept as it was in
 /// `before-restore-<Unix seconds>/`, returned when there was some.
 ///
@@ -239,7 +247,7 @@ pub fn restore(db: &Path, from: &Path, now_ms: i64) -> anyhow::Result<Option<Pat
     let source =
         Connection::open_with_flags(from, OpenFlags::SQLITE_OPEN_READ_ONLY).with_context(|| format!("无法打开 {}", from.display()))?;
     if !ours(&source)? {
-        bail!("这不是 NextTodo 的数据库，或者文件已损坏");
+        bail!("这不是 HyTodo 的数据库，或者文件已损坏");
     }
     let part = db.with_extension("db.restore");
     // Left by a restore cut short: VACUUM INTO won't write over it.
@@ -354,7 +362,7 @@ mod tests {
         changes
     }
 
-    /// `ours` takes a database for NextTodo's when its schema is what the migrations up to its version
+    /// `ours` takes a database for HyTodo's when its schema is what the migrations up to its version
     /// make, so a released migration has to go on making just that: comments inside its statements are
     /// part of it, and so is how the bundled SQLite writes an altered table.
     #[test]
@@ -373,7 +381,7 @@ mod tests {
                 kept,
                 made,
                 "migration {} no longer makes what schema.txt has, so databases it migrated would no longer pass for \
-                 NextTodo's: change only comments before its statements; one not released yet, delete its part of \
+                 HyTodo's: change only comments before its statements; one not released yet, delete its part of \
                  schema.txt and those after, and add them again",
                 i + 1
             );

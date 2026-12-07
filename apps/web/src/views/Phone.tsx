@@ -15,6 +15,9 @@ import { app } from "../api/http";
 import { BackgroundTip } from "./Background";
 import { BatchBar, BatchHead, useBatch } from "./batch";
 import { CalendarBody, CalendarViewSeg, useCalendarPick, useCalendarView } from "./calendar";
+import { Dates } from "./Dates";
+import { Focus } from "./Focus";
+import { Habits } from "./Habits";
 import { Detail } from "./Detail";
 import { FolderMenu } from "./FolderMenu";
 import { FolderGlyph, styled } from "./folder-look";
@@ -58,6 +61,24 @@ export function Phone({ onSignOut }: { onSignOut(): void }) {
 
   let screen: ReactNode;
   if (location === "/done") screen = <DoneScreen key="done" anim={anim} now={now} />;
+  else if (location === "/dates")
+    screen = (
+      <Screen title="重要日期" anim={anim}>
+        <Dates />
+      </Screen>
+    );
+  else if (location === "/habits")
+    screen = (
+      <Screen title="习惯" anim={anim}>
+        <Habits />
+      </Screen>
+    );
+  else if (location === "/focus")
+    screen = (
+      <Screen title="番茄钟" anim={anim}>
+        <Focus />
+      </Screen>
+    );
   else if (tab === "calendar") screen = <CalendarScreen key="calendar" anim={anim} now={now} />;
   else if (tab === "settings") {
     screen = section === undefined ? <Redirect to={settingsUrl()} replace /> : <SettingsScreen key={section ?? "home"} section={section} anim={anim} onSignOut={onSignOut} />;
@@ -160,7 +181,7 @@ function NextScreen({ anim, now }: { anim: string; now: Date }) {
       <div className="hero">
         <h1 className="large-title">接下来</h1>
         <span className="hero-actions">
-          <NextFilter />
+          <NextFilter now={now} />
           <Tip label="已完成">
             <button className="icon-btn" onClick={() => navigate("/done")}>
               <Icon of={History} />

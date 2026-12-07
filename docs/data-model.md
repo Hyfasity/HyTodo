@@ -12,6 +12,18 @@
 
 ## 表
 
+### extras
+
+日子、习惯和打卡、番茄钟的记录，见[日子、习惯和番茄钟](design/extras.md)。
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+| id | TEXT PK | UUIDv7，客户端生成 |
+| owner_id | TEXT → users | 是谁的；这类东西不共享 |
+| kind | TEXT | `anniversary`、`habit`、`habit_check`、`focus` |
+| data | TEXT | 整条记录的 JSON，结构随 `kind` 变；查询时整行读出再解 |
+| updated_at | INTEGER | |
+
 ### users
 
 | 列 | 类型 | 说明 |

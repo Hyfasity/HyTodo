@@ -1,6 +1,6 @@
 <div align="center">
   <img src="apps/web/public/icon.svg" width="88" alt="">
-  <h1>NextTodo</h1>
+  <h1>HyTodo</h1>
   <p><strong>理清先后，专注当下</strong></p>
   <p>以先后关系为核心的待办应用，可在本机使用，也可自行部署、多端同步</p>
   <p><a href="https://juniexd.github.io/NextTodo/">官网</a> · <a href="https://juniexd.github.io/NextTodo/guide/">快速上手</a> · <a href="https://github.com/JunieXD/NextTodo/releases/latest">下载</a> · <a href="https://qm.qq.com/q/yz6W1Q9NFS">QQ 群</a></p>
@@ -24,7 +24,7 @@
 
 ## 简介
 
-事项之间可以设置依赖，组成一张有向无环图。NextTodo 据此算出每个事项的状态：前置都已结束（完成或放弃）、也到了开始时间的可以开始，其余的等着。首页随时列出现在能做的事，完成一项，它解锁的后续随即出现。
+事项之间可以设置依赖，组成一张有向无环图。HyTodo 据此算出每个事项的状态：前置都已结束（完成或放弃）、也到了开始时间的可以开始，其余的等着。首页随时列出现在能做的事，完成一项，它解锁的后续随即出现。
 
 App 可以只在本机使用，不需要服务器和账号，几台设备之间可以借网盘同步；也可以连接自己部署的服务器，网页、Android、iOS、macOS 和 Windows 实时同步，离线时照常使用。agent 可以通过命令行和 MCP 管理全部待办，每次改动都有记录，可以撤销。
 
@@ -140,9 +140,20 @@ QQ 群 1135479637，[点击加入](https://qm.qq.com/q/yz6W1Q9NFS)或用 QQ 扫�
 
 <img src="docs/images/qq-group.png" width="200" alt="QQ 群二维码">
 
+## 由来
+
+HyTodo 脱胎于 [JunieXD](https://github.com/JunieXD) 的 [NextTodo](https://github.com/JunieXD/NextTodo)。
+
+「以先后关系为核心」的组织方式、依赖图的规则、多端同步与离线可用的设计，以及绝大部分代码和文档，都出自原作者。本仓库在此基础上改造：改名 HyTodo、重绘图标，新增了番茄钟与专注统计、习惯打卡、甘特图、重要日期（倒数日）、「接下来」的四象限筛选，以及周视图的拖动和居中。
+
+原项目以 [MIT](LICENSE) 许可发布，作者的工作值得被看见。想要原版，或者想看它的文档和社区，请到 [JunieXD/NextTodo](https://github.com/JunieXD/NextTodo)。
+
 ## 许可证
 
 [MIT](LICENSE)
+
+Copyright (c) 2026 JunieXD（原项目 NextTodo）
+Copyright (c) 2026 Hyfasity（本项目 HyTodo）
 
 ## 友情链接
 

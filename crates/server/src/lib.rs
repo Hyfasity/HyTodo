@@ -1,4 +1,4 @@
-//! NextTodo server: the HTTP API over SQLite. See `docs/api.md`.
+//! HyTodo server: the HTTP API over SQLite. See `docs/api.md`.
 
 #[cfg(feature = "agent-port")]
 mod agent_port;

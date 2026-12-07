@@ -45,7 +45,7 @@ fn certificate() -> anyhow::Result<(ServerConfig, String)> {
     let mut ca = CertificateParams::new(Vec::<String>::new())?;
     ca.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     ca.key_usages = vec![KeyUsagePurpose::KeyCertSign];
-    ca.distinguished_name.push(DnType::CommonName, "NextTodo 本机模式");
+    ca.distinguished_name.push(DnType::CommonName, "HyTodo 本机模式");
     let ca = CertifiedIssuer::self_signed(ca, KeyPair::generate()?)?;
     let key = KeyPair::generate()?;
     let mut params = CertificateParams::new(vec!["127.0.0.1".to_owned()])?;

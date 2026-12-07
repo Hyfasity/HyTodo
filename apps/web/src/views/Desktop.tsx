@@ -1,7 +1,25 @@
 // The desktop layout: folders on the left, which can be folded away, the list in the middle, and the
 // open task's details on the right.
 
-import { CalendarDays, ChevronLeft, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleCheck, History, ListChecks, Lock, PanelLeft, RefreshCw, Search } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarHeart,
+  ChartGantt,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  CircleCheck,
+  Flame,
+  Gauge,
+  History,
+  ListChecks,
+  Lock,
+  PanelLeft,
+  RefreshCw,
+  Search,
+  Timer,
+} from "lucide-react";
 import { Fragment, type ReactNode, useRef, useState } from "react";
 import { Link, Redirect, useLocation, useSearchParams } from "wouter";
 import type { FolderId } from "../api/types/FolderId";
@@ -13,13 +31,19 @@ import { Tip } from "../ui/feedback";
 import { Fold } from "../ui/fold";
 import { useNow } from "../ui/hooks";
 import { Icon } from "../ui/icons";
+import { Mascot } from "../ui/mascot";
 import { BatchTools, batchTitle, useBatch } from "./batch";
 import { useColumns } from "./columns";
 import { Crumbs } from "./crumbs";
+import { Dashboard } from "./Dashboard";
+import { Dates } from "./Dates";
+import { Focus } from "./Focus";
+import { Habits } from "./Habits";
 import { Detail } from "./Detail";
 import { useTreeDrag } from "./drag";
 import { FolderContextMenu, FolderMenu, usePlaceFolder } from "./FolderMenu";
 import { CalendarBody, CalendarViewSeg, useCalendarPick, useCalendarView } from "./calendar";
+import { Gantt } from "./Gantt";
 import { setClosedFolders, setFolderClosed, useClosedFolders } from "./closed-folders";
 import { DoneBody, FolderBody, FolderGraph, FolderViewSeg, NextBody, NextFilter, SearchResults } from "./lists";
 import { QuickAdd } from "./quick-add";
@@ -68,13 +92,23 @@ export function Desktop({ onSignOut }: { onSignOut(): void }) {
   const at =
     location === "/done"
       ? "done"
-      : location === "/calendar"
-        ? "calendar"
-        : location.startsWith("/folders")
-          ? (folder ?? "root")
-          : location.startsWith("/settings")
-            ? "settings"
-            : "next";
+      : location === "/dashboard"
+        ? "dashboard"
+        : location === "/gantt"
+          ? "gantt"
+          : location === "/dates"
+            ? "dates"
+            : location === "/habits"
+              ? "habits"
+              : location === "/focus"
+                ? "focus"
+                : location === "/calendar"
+                ? "calendar"
+          : location.startsWith("/folders")
+            ? (folder ?? "root")
+            : location.startsWith("/settings")
+              ? "settings"
+              : "next";
 
   let main: ReactNode;
   if (query.trim()) {
@@ -90,10 +124,11 @@ export function Desktop({ onSignOut }: { onSignOut(): void }) {
         crumbs={formatToday(now)}
         actions={
           <div className="head-actions">
-            <NextFilter />
+            <NextFilter now={now} />
           </div>
         }
         add={<QuickAdd key="next" />}
+        deco={<Mascot name="jiayou" className="page-deco" size={250} />}
       >
         <NextBody now={now} />
       </Page>
@@ -123,23 +158,57 @@ export function Desktop({ onSignOut }: { onSignOut(): void }) {
     const actions = batch.on ? (
       <BatchTools />
     ) : (
-      any && (
-        <div className="head-actions">
+      <div className="head-actions">
+        {any && (
           <Tip label="批量操作">
             <button className="icon-btn" onClick={() => batch.start()}>
               <Icon of={ListChecks} />
             </button>
           </Tip>
-        </div>
-      )
+        )}
+      </div>
     );
     main = (
-      <Page title={batch.on ? batchTitle(batch.tasks.length) : "已完成"} actions={actions}>
+      <Page
+        title={batch.on ? batchTitle(batch.tasks.length) : "已完成"}
+        actions={actions}
+        deco={<Mascot name="check" className="page-deco" size={250} />}
+      >
         <DoneBody now={now} />
       </Page>
     );
   } else if (at === "calendar") {
     main = <CalendarPage now={now} />;
+  } else if (at === "dates") {
+    main = (
+      <Page title="重要日期" crumbs="数着的日子" deco={<Mascot name="gift" className="page-deco" size={250} />}>
+        <Dates />
+      </Page>
+    );
+  } else if (at === "habits") {
+    main = (
+      <Page title="习惯" crumbs="每天点一下" deco={<Mascot name="check" className="page-deco" size={250} />}>
+        <Habits />
+      </Page>
+    );
+  } else if (at === "focus") {
+    main = (
+      <Page title="番茄钟" crumbs="专注一会儿，歇一会儿" deco={<Mascot name="tomato" className="page-deco" size={250} />}>
+        <Focus />
+      </Page>
+    );
+  } else if (at === "gantt") {
+    main = (
+      <Page title="甘特" crumbs="按月看项目的推进" deco={<Mascot name="gantt" className="page-deco" size={250} />}>
+        <Gantt />
+      </Page>
+    );
+  } else if (at === "dashboard") {
+    main = (
+      <Page title="仪表盘" crumbs={formatToday(now)} deco={<Mascot name="dashboard" className="page-deco" size={250} />}>
+        <Dashboard now={now} />
+      </Page>
+    );
   } else if (at !== "root" && !board.folder(at)) {
     main = <Redirect to="/folders" replace />;
   } else {
@@ -210,6 +279,7 @@ function CalendarPage({ now }: { now: Date }) {
         </div>
       }
       add={<QuickAdd key="calendar" on={pick.picked} at={pick.at} hide={view === "year"} />}
+      deco={<Mascot name="calendar" className="page-deco" size={250} />}
       narrow={view !== "time"}
     >
       <CalendarBody now={now} view={view} onView={setView} pick={pick} />
@@ -225,11 +295,13 @@ function Page(p: {
   crumbs?: ReactNode;
   actions?: ReactNode;
   add?: ReactNode;
+  /** 整页的那一位：从页面底边浮出来，淡淡的一层，内容在它上面走。 */
+  deco?: ReactNode;
   scroll?: boolean;
   narrow?: boolean;
   children: ReactNode;
 }) {
-  const { title, icon, crumbs, actions, add, scroll = true, children } = p;
+  const { title, icon, crumbs, actions, add, deco, scroll = true, children } = p;
   return (
     <>
       <header className={`main-head${p.narrow ? " narrow" : ""}`} data-tauri-drag-region="deep">
@@ -242,13 +314,22 @@ function Page(p: {
         </div>
         {actions}
       </header>
-      {add}
+      {deco}
+      {add ? <div className="add-slot">{add}</div> : null}
       {scroll ? <div className="main-scroll">{children}</div> : children}
     </>
   );
 }
 
-function Sidebar({ at, query, setQuery }: { at: FolderId | "next" | "done" | "calendar" | "root" | "settings" | null; query: string; setQuery(q: string): void }) {
+function Sidebar({
+  at,
+  query,
+  setQuery,
+}: {
+  at: FolderId | "next" | "done" | "calendar" | "gantt" | "dates" | "habits" | "focus" | "dashboard" | "root" | "settings" | null;
+  query: string;
+  setQuery(q: string): void;
+}) {
   const { board } = useView();
   const listed = useNextFolders(board);
   const [, navigate] = useLocation();
@@ -314,7 +395,7 @@ function Sidebar({ at, query, setQuery }: { at: FolderId | "next" | "done" | "ca
         <div className="sb-head" data-tauri-drag-region="deep">
           <span className="brand">
             <img className="brand-mark" src="/icon.svg" alt="" />
-            NextTodo
+            HyTodo
           </span>
         </div>
         <label className="search">
@@ -322,6 +403,11 @@ function Sidebar({ at, query, setQuery }: { at: FolderId | "next" | "done" | "ca
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜索" autoComplete="off" />
         </label>
         <div className="sb-scroll" ref={scroll}>
+          <button className={`sb-item${at === "dashboard" ? " on" : ""}`} onClick={() => go("/dashboard")}>
+            <span className="tw" />
+            <Icon of={Gauge} size={18} />
+            <span>仪表盘</span>
+          </button>
           <button className={`sb-item${at === "next" ? " on" : ""}`} onClick={() => go("/")}>
             <span className="tw" />
             <Icon of={CircleCheck} size={18} />
@@ -337,6 +423,26 @@ function Sidebar({ at, query, setQuery }: { at: FolderId | "next" | "done" | "ca
             <span className="tw" />
             <Icon of={CalendarDays} size={18} />
             <span>日历</span>
+          </button>
+          <button className={`sb-item${at === "gantt" ? " on" : ""}`} onClick={() => go("/gantt")}>
+            <span className="tw" />
+            <Icon of={ChartGantt} size={18} />
+            <span>甘特</span>
+          </button>
+          <button className={`sb-item${at === "dates" ? " on" : ""}`} onClick={() => go("/dates")}>
+            <span className="tw" />
+            <Icon of={CalendarHeart} size={18} />
+            <span>重要日期</span>
+          </button>
+          <button className={`sb-item${at === "habits" ? " on" : ""}`} onClick={() => go("/habits")}>
+            <span className="tw" />
+            <Icon of={Flame} size={18} />
+            <span>习惯</span>
+          </button>
+          <button className={`sb-item${at === "focus" ? " on" : ""}`} onClick={() => go("/focus")}>
+            <span className="tw" />
+            <Icon of={Timer} size={18} />
+            <span>番茄钟</span>
           </button>
           <div className="sb-label">
             文件夹

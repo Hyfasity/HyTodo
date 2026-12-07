@@ -5,6 +5,7 @@
 import type { Attachment } from "../api/types/Attachment";
 import type { Base } from "./apply";
 import type { Completion } from "../api/types/Completion";
+import type { Extra } from "../api/types/Extra";
 import type { Folder } from "../api/types/Folder";
 import type { FolderId } from "../api/types/FolderId";
 import type { Person } from "../api/types/Person";
@@ -482,6 +483,13 @@ export class Board {
   /** Tasks directly in a folder, in no particular order. */
   contents(f: FolderId | null): Task[] {
     return this.direct.get(f) ?? [];
+  }
+
+  /** The user's own extras of one kind, oldest first: days counted, habits, their check-ins, the
+   * pomodoro's sessions (docs/design/extras.md). */
+  extrasOf<K extends Extra["kind"]>(kind: K): Extract<Extra, { kind: K }>[] {
+    const all = (this.snapshot.extras ?? []) as Extra[];
+    return all.filter((x): x is Extract<Extra, { kind: K }> => x.kind === kind).sort((a, b) => cmp(a.id, b.id));
   }
 
   /** Tasks in a folder and in its subfolders, in no particular order. */

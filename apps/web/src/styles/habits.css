@@ -1,0 +1,113 @@
+/* 习惯（docs/ui/habits.md）：今天的大勾、连续天数、最近几天的小格。 */
+
+/* 习惯 */
+.habit-add { display: flex; gap: 8px; margin: 2px 0 14px; }
+.habit-add input {
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface-container);
+  font: 400 13px var(--font);
+  color: var(--on-surface);
+  outline: none;
+}
+.habit-add input:focus { border-color: var(--primary); }
+
+/* 翻周：范围居中，两边各一个箭头，右箭头到本周为止。 */
+.habit-bar { display: flex; align-items: center; gap: 6px; min-height: 28px; margin: 0 0 8px; }
+.habit-navs { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.habit-range { min-width: 128px; font-size: 12px; color: var(--on-surface-variant); text-align: center; font-variant-numeric: tabular-nums; }
+.habit-nav { display: grid; width: 24px; height: 24px; border-radius: 8px; color: var(--on-surface-variant); place-items: center; }
+.habit-nav:hover:not(:disabled) { background: var(--press); }
+.habit-nav:disabled { opacity: .3; cursor: default; }
+.habit-back { height: 24px; padding: 0 8px; border-radius: 8px; font-size: 12px; color: var(--primary); }
+.habit-back:hover { background: var(--press); }
+
+.habit-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* 三块：勾、名字与连续天数、一排格子；删掉是悬停后多出来的一块，不占宽。 */
+.habit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-container);
+}
+.habit-tick {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--outline-variant);
+  border-radius: 50%;
+  color: var(--on-primary);
+  place-items: center;
+}
+.habit-tick:hover { border-color: var(--primary); }
+.habit-tick.on { border-color: var(--primary); background: var(--primary); }
+.habit-name { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.habit-name b { overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.habit-name small { font-size: 11px; color: var(--outline); }
+.habit.done .habit-name b { color: var(--on-surface-variant); }
+
+/* 星期一行与格子用同一个网格，列宽一致才对得齐；日期数字在格子里居中。 */
+.habit-week {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 26px);
+  gap: 4px;
+  align-items: center;
+  justify-items: center;
+}
+.habit-dow { font-size: 10px; color: var(--outline); line-height: 1; }
+.habit-day {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  transition: background-color .15s, color .15s;
+  place-items: center;
+}
+.habit-day:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); }
+.habit-day.on { background: color-mix(in srgb, var(--primary) 20%, transparent); font-weight: 600; color: var(--primary); }
+.habit-day.on:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+/* 今天：一圈细描边，不是实心，克制但一眼能找到。 */
+.habit-day.today { box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary); font-weight: 600; }
+.habit-day.on.today { background: var(--primary); color: var(--on-primary); }
+.habit-day:disabled { opacity: .32; cursor: default; }
+
+.habit-acts { display: flex; gap: 2px; }
+.habit-act { display: grid; width: 28px; height: 28px; border-radius: 8px; color: var(--on-surface-variant); place-items: center; }
+.habit-act:hover { background: var(--press); }
+.habit-act.danger:hover { color: var(--error); }
+/* 只有能用鼠标时才藏起来，触屏上要一直看得见。 */
+@media (hover: hover) {
+  .habit-acts { opacity: 0; transition: opacity .15s; }
+  .habit:hover .habit-acts,
+  .habit:focus-within .habit-acts { opacity: 1; }
+}
+
+/* 归档的收在列表下面：一行名字加一个「拿出来」，不占地方也不吵。 */
+.habit-archived { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.habit-archived > .habit-back { align-self: flex-start; }
+.habit.is-archived { grid-template-columns: minmax(0, 1fr) auto auto; opacity: .82; }
+.habit-act-text { flex: none; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 12px; color: var(--primary); }
+.habit-act-text:hover { background: var(--press); }
+
+/* 窄屏：7 天一排挪到名字下面，撑满一行，格子和手指都够大。 */
+@media (max-width: 719px) {
+  .habit { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 8px; }
+  .habit-week { grid-column: 1 / -1; width: 100%; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .habit-day { width: 30px; height: 30px; }
+  /* 勾、归档和删除留在第一行最右边，别被格子挤到第二行去。 */
+  .habit-acts { grid-column: 3; grid-row: 1; opacity: 1; }
+  /* 还没到的日子也是格子的一部分，淡一点但要看得见。 */
+  .habit-day:disabled { opacity: .55; }
+}

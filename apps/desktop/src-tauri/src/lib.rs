@@ -5,7 +5,9 @@
 
 mod attachments;
 mod cli;
+mod focus;
 mod local;
+mod migrate;
 mod panel;
 mod reminders;
 mod shortcut;
@@ -70,7 +72,7 @@ fn open_main(app: AppHandle, path: String) {
 
 fn tray(app: &AppHandle) -> tauri::Result<()> {
     let add = MenuItem::with_id(app, "add", "快速添加", true, None::<&str>)?;
-    let open = MenuItem::with_id(app, "open", "打开 NextTodo", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", "打开 HyTodo", true, None::<&str>)?;
     let lock = MenuItem::with_id(app, "lock", "锁定", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&add, &open, &lock, &PredefinedMenuItem::separator(app)?, &quit])?;
@@ -82,7 +84,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY)
         .icon(icon)
         .icon_as_template(true)
-        .tooltip("NextTodo")
+        .tooltip("HyTodo")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -133,6 +135,10 @@ pub fn run() {
         .manage(panel::Hidden::default())
         .invoke_handler(tauri::generate_handler![
             open_main,
+            focus::show_focus,
+            focus::hide_focus,
+            focus::dock_focus,
+            focus::focus_docked,
             panel::hide_panel,
             reminders::set_reminders,
             reminders::clear_reminders,
@@ -154,13 +160,17 @@ pub fn run() {
             widget::widgets,
             widget::add_widget,
             widget::remove_widget,
+            widget::restore_widgets,
             widget::close_widget
         ])
         .setup(|app| {
             attachments::clear();
+            // The data of the app it grew out of, before anything reads or writes its own.
+            migrate::start(app.handle());
             window(app.handle())?;
             panel::build(app.handle())?;
             widget::start(app.handle());
+            focus::start(app.handle());
             tray(app.handle())?;
             // A click on a reminder, or on its button, opens its task; on a daily digest, 接下来.
             let open = Action::builder(reminders::OPEN, "打开").build();
@@ -194,6 +204,7 @@ pub fn run() {
                 }
             }
             WindowEvent::Moved(_) | WindowEvent::Resized(_) if widget::is_widget(window.label()) => widget::moved(window),
+            WindowEvent::Moved(_) | WindowEvent::Resized(_) if window.label() == focus::LABEL => focus::moved(window),
             WindowEvent::Focused(false) if window.label() == panel::LABEL => panel::blurred(window),
             WindowEvent::Focused(true) => local::focused(window.app_handle()),
             _ => {}

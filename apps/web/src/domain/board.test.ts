@@ -64,6 +64,7 @@ function snapshot(c: Case, id: (name: string) => string): Snapshot {
     description: "",
     done_at: t.done_at ?? null,
     dropped: t.dropped ?? false,
+    starred: false,
     start: t.start ?? null,
     start_time: t.start_time,
     due: t.due ?? null,

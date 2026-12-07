@@ -10,6 +10,7 @@ import { ColorPicker } from "../ui/color-picker";
 import { Seg, Swatch, Switch } from "../ui/controls";
 import { useTimeGridOn } from "./calendar";
 import { useHolidayMarks } from "./daynote";
+import { useTimeRange } from "../time-range";
 import { forUser, useFeedback } from "../ui/feedback";
 
 const THEMES: [Theme, string][] = [
@@ -19,10 +20,10 @@ const THEMES: [Theme, string][] = [
 ];
 
 const ACCENTS: ["emerald" | Preset, string][] = [
-  ["emerald", "翡翠绿"],
+  ["emerald", "默认蓝"],
   ["lime", "草绿"],
   ["cyan", "青"],
-  ["blue", "蓝"],
+  ["blue", "明亮蓝"],
   ["indigo", "靛蓝"],
   ["purple", "紫"],
   ["pink", "粉"],
@@ -90,9 +91,44 @@ export function Appearance() {
       <h2 className="group-title">日历</h2>
       <div className="group settings">
         <Switch label="时间轴视图" sub="在日历中按小时查看一周的事项" on={grid} onChange={(on) => setPrefs({ time_grid: on })} />
+        {grid && <TimeRangeRow />}
         <Switch label="放假和补班" sub="在日历中标出国家规定的放假和补班" on={marks} onChange={(on) => setPrefs({ holidays: on })} />
       </div>
     </>
+  );
+}
+
+/** 时间轴露哪一段（docs/ui/calendar.md#时间轴）：上夜班的把这一段挪到晚上，白天上班的不用往下翻一大片空白。
+ * 两个下拉，改完立即生效，记在这台设备上。 */
+function TimeRangeRow() {
+  const [range, setRange] = useTimeRange();
+  const options = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => from + i).map((h) => (
+      <option key={h} value={h}>
+        {h}:00
+      </option>
+    ));
+  return (
+    <div className="row">
+      <div className="row-inner controls">
+        时间轴的范围
+        <span className="row-value hour-range">
+          <select aria-label="从几点开始" value={range.from} onChange={(e) => {
+            const from = Number(e.target.value);
+            setRange({ from, to: Math.max(range.to, from + 1) });
+          }}>
+            {options(0, 23)}
+          </select>
+          到
+          <select aria-label="到几点结束" value={range.to} onChange={(e) => {
+            const to = Number(e.target.value);
+            setRange({ from: Math.min(range.from, to - 1), to });
+          }}>
+            {options(1, 24)}
+          </select>
+        </span>
+      </div>
+    </div>
   );
 }
 

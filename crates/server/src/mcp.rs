@@ -19,10 +19,10 @@ use crate::AppState;
 use crate::auth::Auth;
 use crate::tools::{self, Kind};
 
-/// How to use NextTodo, told to agents as they connect: the gist of `skills/nexttodo/SKILL.md`, in
+/// How to use HyTodo, told to agents as they connect: the gist of `skills/nexttodo/SKILL.md`, in
 /// the tools' names. The two change together.
 const INSTRUCTIONS: &str = "\
-NextTodo 是用户自己的待办，核心是事项之间的先后关系：前置完成后才能做后续，文件夹可以嵌套。你的改动会实时出现在用户的设备上，记在你的令牌名下。
+HyTodo 是用户自己的待办，核心是事项之间的先后关系：前置完成后才能做后续，文件夹可以嵌套。你的改动会实时出现在用户的设备上，记在你的令牌名下。
 - 引用：事项用编号（12），文件夹用路径（/工作/网站改版，根目录是 /）。截止时间写 2026-11-20 或 2026-11-20 18:00，“周五”这类说法先换算成日期。
 - 问现在该做什么：用 next，结合截止时间挑一两项给建议，不要整段照抄。
 - 记一件事：用 add；不确定放哪个文件夹时先看 tree，放进最合适的，不要随手新建文件夹。

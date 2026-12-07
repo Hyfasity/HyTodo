@@ -54,8 +54,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "apple-touch-icon.png"],
       manifest: {
-        name: "NextTodo",
-        short_name: "NextTodo",
+        name: "HyTodo",
+        short_name: "HyTodo",
         description: "按先后关系安排的待办",
         lang: "zh-CN",
         start_url: "/",

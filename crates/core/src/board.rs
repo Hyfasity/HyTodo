@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::model::{
-    AiJob, Attachment, Completion, Date, Dependency, Due, Folder, FolderId, Holder, Person, Prefs, Share, SortKey, Task, TaskId, Time,
+    AiJob, Attachment, Completion, Date, Dependency, Due, Extra, Folder, FolderId, Holder, Person, Prefs, Share, SortKey, Task, TaskId, Time,
 };
 
 /// All a user can see: their own data and the folders shared with them, where a folder someone else
@@ -34,6 +34,11 @@ pub struct Snapshot {
     /// The user's settings that go with the account.
     #[serde(default)]
     pub prefs: Prefs,
+    /// The user's own extras: days counted, habits and their check-ins, focus sessions
+    /// (docs/design/extras.md). Missing from what a server too old to keep them sent.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<Extra>>", optional)]
+    pub extras: Vec<Extra>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

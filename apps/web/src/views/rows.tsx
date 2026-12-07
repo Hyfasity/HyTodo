@@ -1,6 +1,6 @@
 // Rows in lists: tasks, folders, and the folder view's tasks with the dependency rail on the left.
 
-import { ArrowUpRight, Ban, CalendarClock, CheckCheck, ChevronDown, ChevronRight, Clock, FolderInput, Check as CheckIcon, PanelRightOpen, Paperclip, Repeat, RotateCcw, SkipForward, Trash2 } from "lucide-react";
+import { ArrowUpRight, Ban, CalendarClock, CheckCheck, ChevronDown, ChevronRight, Clock, FolderInput, Check as CheckIcon, PanelRightOpen, Paperclip, Repeat, RotateCcw, SkipForward, Star, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FolderId } from "../api/types/FolderId";
 import type { Op } from "../api/types/Op";
@@ -206,6 +206,7 @@ export function TaskRow({
             {/* The whole row opens the task; this button is how keyboards and screen readers get there. */}
             <button type="button" className="task-main">
               <span className="task-head">
+                {t.starred && <Icon of={Star} size={13} />}
                 <span className="task-title">{t.title}</span>
                 {at && (
                   <span className="task-step">
@@ -269,8 +270,11 @@ export function Occurrence({ task, meta, done, time, onOpen }: { task: Task; met
  * “在文件夹中显示” in lists that show the `path`. */
 export function useTaskMenu(t: Task, now: Date, actions: RowActions, { selected, path }: { selected?: boolean; path?: boolean }) {
   const [moving, setMoving] = useState(false);
+  const commit = useCommit();
+  const star = () => commit([{ op: "task.update", id: t.id, starred: !t.starred }]);
   const menu: MenuItem[] = [
     ...(selected ? [] : [{ icon: PanelRightOpen, label: "打开", onSelect: () => actions.open(t) }]),
+    { icon: Star, label: t.starred ? "取消星标" : "加星标", onSelect: star },
     // In the lists of tasks from many folders; not in the menu bar panel, which shows them elsewhere.
     ...(path && !inPanel ? [{ icon: ArrowUpRight, label: "在文件夹中显示", onSelect: () => actions.reveal(t) }] : []),
     t.done_at === null ? { icon: CheckIcon, label: "标为完成", onSelect: () => actions.toggle(t) } : { icon: RotateCcw, label: "重新打开", onSelect: () => actions.toggle(t) },

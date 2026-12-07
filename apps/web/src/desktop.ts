@@ -82,6 +82,22 @@ export const inWidget = widgetLabel !== null;
  * same, rather than the main window. */
 export const inPanel = label === "panel" || inWidget;
 
+/** The pomodoro's floating window (docs/desktop.md#番茄钟浮窗): a card, or a bar against the right edge
+ * of the screen. */
+export const inFocus = label === "focus";
+
+/** Opens it, at the place it was left. */
+export const showFocus = () => invoke<void>("show_focus");
+
+/** Closes it: the timer goes on in the main window. */
+export const hideFocus = () => invoke<void>("hide_focus");
+
+/** Draws it up as a bar against the right edge, or opens the card again. */
+export const dockFocus = (docked: boolean) => invoke<void>("dock_focus", { docked });
+
+/** Whether it was left as a bar. */
+export const focusDocked = () => invoke<boolean>("focus_docked");
+
 /** Shows `path` in the main window: the panel's task or page, which it closes for. */
 export const openMain = (path: string) => invoke<void>("open_main", { path });
 
@@ -149,6 +165,9 @@ export const desktopWidget = {
   /** A new widget showing `page`, a path of the panel's. */
   add: (page: string) => invoke<void>("add_widget", { page }),
   remove: (label: string) => invoke<void>("remove_widget", { label }),
+  /** 把记着、窗口却不在了的小组件照原样放回来（`apps/desktop/src-tauri/src/widget.rs` 的
+   * `restore_widgets`）：设置页一打开就调一次，不用重启 App 才能找回来。 */
+  restore: () => invoke<void>("restore_widgets"),
   onChange: (changed: (removed: string | null) => void) => getCurrentWindow().listen<string | null>("widgets-changed", ({ payload }) => changed(payload)),
 };
 

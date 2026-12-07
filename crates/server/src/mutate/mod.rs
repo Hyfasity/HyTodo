@@ -371,6 +371,7 @@ impl Done {
                     Effect::Prefs(u) => (b && a && !s.kept).then(|| Effect::Prefs(u.clone())),
                     Effect::Dependency(link) => linked(link, b, a, s.kept).map(Effect::Dependency),
                     Effect::Completion(link) => linked(link, b, a, s.kept).map(Effect::Completion),
+                    Effect::Extra(change) => sided(change, b, a, s.kept).map(Effect::Extra),
                 }
             })
             .collect()

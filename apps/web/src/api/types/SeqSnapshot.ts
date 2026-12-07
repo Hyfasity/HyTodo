@@ -3,6 +3,7 @@ import type { AiJob } from "./AiJob";
 import type { Attachment } from "./Attachment";
 import type { Completion } from "./Completion";
 import type { Dependency } from "./Dependency";
+import type { Extra } from "./Extra";
 import type { Folder } from "./Folder";
 import type { Person } from "./Person";
 import type { Prefs } from "./Prefs";
@@ -34,4 +35,9 @@ people: Array<Person>,
 /**
  * The user's settings that go with the account.
  */
-prefs: Prefs, };
+prefs: Prefs, 
+/**
+ * The user's own extras: days counted, habits and their check-ins, focus sessions
+ * (docs/design/extras.md). Missing from what a server too old to keep them sent.
+ */
+extras?: Array<Extra>, };

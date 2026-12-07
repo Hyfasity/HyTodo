@@ -1,0 +1,243 @@
+/* 重要日期（docs/ui/dates.md）：数着的日子是一张张的画。图铺满整张卡，柔和的浅底上压深色字，
+   名字在数字上面、日期在下面——像高级文具，不像贴纸。 */
+
+/* 重要日期 */
+.dates-bar { display: flex; align-items: center; gap: 12px; margin: 2px 0 14px; }
+.dates-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--on-surface-variant); }
+.dates-bar .gantt-add { margin-left: auto; flex: none; }
+
+/* 窄的一列，宽了往上加，最多四列。 */
+.date-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .date-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 940px) { .date-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .date-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 卡片：整张就是一张画。--dc-ink 写字和数字，--dc-ink-soft 写日期，--dc-tint 是图没加载出来时的底。
+   这三支都由页面按图案给（Dates.tsx 的 ART_INK），所以卡片和画永远是一个色系。 */
+.date-card {
+  --dc-ink: #9c4560;
+  --dc-ink-soft: #b76b82;
+  --dc-tint: #f8e7eb;
+  position: relative;
+  height: 208px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--dc-tint);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow .15s, transform .15s;
+}
+.date-card:hover { box-shadow: var(--shadow-3); transform: translateY(-2px); }
+/* 深色主题里它还是一张浅色的相纸，只是边上多一道极淡的亮线，不至于糊进深底。 */
+:root[data-theme="dark"] .date-card { box-shadow: var(--shadow-1), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+
+/* 整卡的点击面：垫在最底下，图和字都摆在这块地方上。 */
+.date-open { position: absolute; inset: 0; display: block; border-radius: 18px; }
+/* 卡片把多出来的都剪掉了，焦点圈得画在里头才看得见。 */
+.date-open:focus-visible { outline-offset: -2px; }
+
+/* 插画铺满整张卡。图还没做好时会 404，onError 把 img 藏掉（display:none），露出来的就是卡片自己
+   那层同色系的底。 */
+.date-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  /* 图案放大一点点、边缘推出去：元素不再挤在字后面，中间留给字（docs/ui/dates.md#风格）。 */
+  transform: scale(1.08);
+  user-select: none;
+}
+/* 已经过去的日子，图旧下去一点点：日子过去了，画面也跟着安静。 */
+.date-card.up .date-photo { filter: saturate(.62) contrast(.97); }
+/* 纯色和渐变的底：一层实色，什么都不铺；照片的边上压暗一点，字才不飘。 */
+.date-bg { position: absolute; inset: 0; display: block; }
+.date-card.photo .date-scrim,
+.date-card.photo .date-scrim::after { background: linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, .42)); }
+/* 纯色和渐变本来就匀，中间没有要盖住的图案：不用那层柔光，字直接压在自己的颜色上，靠阴影托住。
+   以前这里也铺一层白柔光，浅色的渐变就成了白底压白字（docs/ui/dates.md#风格）。 */
+.date-card.solid .date-scrim,
+.date-card.grad .date-scrim { display: none; }
+/* 深底上的字发白，柔光层要反过来压暗，不然白字压在亮底上看不清。 */
+.date-card:not(.photo) .date-scrim { opacity: .92; }
+
+/* 中间那团柔光：字的那一块提到接近白，图案只留在四周——生日那种元素多的画，字底下也是干净的一片，
+   不挡字（docs/ui/dates.md#风格）。不吃指针，点卡片还是点得到底下那个按钮。 */
+.date-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 马卡龙的底本来就淡，柔光再铺到 96% 就成了白纸：收到 90%，边缘掉得更快，图案往外多露一截。
+     字底下仍然干净，可整张卡的色还在（docs/ui/dates.md#风格）。 */
+  background: radial-gradient(80% 62% at 50% 50%, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, .8) 34%, rgba(255, 255, 255, .44) 56%, rgba(255, 255, 255, .12) 74%, rgba(255, 255, 255, 0) 88%);
+}
+:root[data-theme="dark"] .date-scrim {
+  background: radial-gradient(84% 66% at 50% 50%, rgba(255, 255, 255, .8) 0%, rgba(255, 255, 255, .68) 38%, rgba(255, 255, 255, .38) 62%, rgba(255, 255, 255, .1) 80%, rgba(255, 255, 255, 0) 92%);
+}
+
+/* 字全在正中：名字一行（小圆片 + 名字），数字一行，日期一行。 */
+.date-body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 18px 14px 16px;
+  text-align: center;
+}
+.date-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+/* 名字旁边的小圆片：半透明白，压在什么图案上都还看得清那个 emoji。 */
+.date-icon {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  place-items: center;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .92);
+  font-size: 13px;
+  line-height: 1;
+}
+.date-title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--dc-ink);
+  letter-spacing: .1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: var(--dc-shadow, none);
+}
+/* 数字是这张卡的主角：大、稳、字距收紧，像印上去的。 */
+.date-days {
+  overflow: hidden;
+  font-size: 52px;
+  font-weight: 620;
+  line-height: 1.02;
+  color: var(--dc-ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: var(--dc-shadow, none);
+}
+.date-hint {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--dc-ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: var(--dc-shadow, none);
+}
+
+/* 改和删只在指着卡片的时候露出来；摸屏上一直露着，那儿没有悬停。图是深是浅说不准，所以用黑底白图标。 */
+.date-acts { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.date-act {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  place-items: center;
+  background: rgba(0, 0, 0, .2);
+  color: rgba(255, 255, 255, .95);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.date-act:hover { background: rgba(0, 0, 0, .42); color: #fff; }
+.date-act.del:hover { background: rgba(180, 30, 40, .7); color: #fff; }
+.date-card:hover .date-acts, .date-card:focus-within .date-acts { opacity: 1; }
+@media (hover: none) { .date-acts { opacity: 1; } }
+
+/* 空的时候也还是那块地方，虚线围一下。 */
+.dates .empty {
+  margin: 4px 0;
+  padding: 26px 20px;
+  border: 1px dashed var(--outline-variant);
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--on-surface-variant);
+  text-align: center;
+}
+
+.date-form .date-checks > span { display: flex; gap: 12px; height: 32px; align-items: center; }
+.date-form .date-checks label { display: flex; align-items: center; gap: 5px; font-size: 12.5px; }
+.date-form .date-checks input { width: auto; height: auto; }
+.date-form .date-look { display: flex; flex-basis: 100%; align-items: center; gap: 10px; min-width: 0; }
+.date-form .date-look > span { flex: none; font-size: 11px; color: var(--outline); }
+.date-form .emoji-strip { display: flex; flex: 1; gap: 4px; min-width: 0; padding: 2px; overflow-x: auto; scroll-snap-type: x proximity; }
+.date-form .emoji-chip {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  place-items: center;
+  background: var(--surface);
+  font-size: 18px;
+  line-height: 1;
+  scroll-snap-align: start;
+}
+.date-form .emoji-chip:hover { background: var(--surface-high); }
+.date-form .emoji-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--primary) 16%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--primary); }
+
+/* 风格：一排小画，选哪张卡片就是哪张。 */
+.date-form .art-strip { display: flex; flex: 1; gap: 6px; min-width: 0; padding: 2px; overflow-x: auto; scroll-snap-type: x proximity; }
+.date-form .art-chip {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--outline-variant);
+  scroll-snap-align: start;
+}
+.date-form .art-chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.date-form .art-chip:hover { box-shadow: inset 0 0 0 1px var(--outline); }
+.date-form .art-chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--primary); }
+/* 「自动」没有画，只有两个字：它说的是“跟着图标走”。 */
+.date-form .art-chip.auto {
+  display: grid;
+  width: 46px;
+  place-items: center;
+  background: var(--surface-container);
+  font-size: 11px;
+  color: var(--on-surface-variant);
+}
+
+/* 纯色 / 渐变 / 图片：三个字的小片，和图案小片排在一起，选中时同样一道主色描边。 */
+.date-form .art-chip.word { display: flex; align-items: center; gap: 3px; width: auto; padding: 0 10px; font-size: 11px; color: var(--on-surface-variant); }
+.date-form .tone-strip { display: flex; flex: 1; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.date-form .tone-chip { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.date-form .tone-chip:hover { transform: scale(1.08); }
+.date-form .tone-chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+
+/* 两块：倒数日和正数，各带一个标题。 */
+.dates .date-group + .date-group { margin-top: 18px; }
+
+/* 预览那一行：卡片比别的行高，标签靠上。 */
+.date-form .date-peek-row { align-items: flex-start; }
+.date-form .date-peek-row > span { padding-top: 2px; }
+/* 预览卡：同一套结构的小一号，挑图标、挑图案时立刻跟着变。 */
+.date-form .date-peek { flex: none; width: 172px; height: 118px; border-radius: 14px; box-shadow: none; pointer-events: none; }
+.date-form .date-peek .date-body { gap: 1px; padding: 8px; }
+.date-form .date-peek .date-icon { width: 17px; height: 17px; font-size: 9.5px; }
+.date-form .date-peek .date-title { font-size: 10px; }
+.date-form .date-peek .date-days { font-size: 30px; }
+.date-form .date-peek .date-hint { font-size: 8.5px; }

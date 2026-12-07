@@ -149,7 +149,7 @@ function CalendarSettings({ allowed, onAllowed }: { allowed: boolean; onAllowed(
   } else if (!allowed) {
     body = <Row title="写进系统日历" sub="未允许读写日历，日程暂停更新" action={settings} />;
   } else if (calendars) {
-    const items: [string, string][] = [["off", "关闭"], ["own", "NextTodo"], ...calendars.map((c): [string, string] => [`${c.id}`, c.name === c.account ? c.name : `${c.name}（${c.account}）`])];
+    const items: [string, string][] = [["off", "关闭"], ["own", "HyTodo"], ...calendars.map((c): [string, string] => [`${c.id}`, c.name === c.account ? c.name : `${c.name}（${c.account}）`])];
     body = (
       <>
         <Select row label="写进系统日历" items={items} value={`${target}`} onChange={(v) => change(v === "off" || v === "own" ? v : Number(v))} />
@@ -157,12 +157,12 @@ function CalendarSettings({ allowed, onAllowed }: { allowed: boolean; onAllowed(
       </>
     );
   }
-  const where = target === "own" ? "写入 App 新建的“NextTodo”日历，仅存于这台手机。" : chosen?.synced ? `日程会随账号 ${chosen.account} 同步到云端。` : "该日历仅存于这台手机。";
+  const where = target === "own" ? "写入 App 新建的“HyTodo”日历，仅存于这台手机。" : chosen?.synced ? `日程会随账号 ${chosen.account} 同步到云端。` : "该日历仅存于这台手机。";
   return (
     <>
       <h2 className="group-title">系统日历</h2>
       <div className="group">{body}</div>
-      {target !== "off" && allowed && calendars && <p className="group-note">{where}日程不带提醒，提醒仍由 NextTodo 发出。</p>}
+      {target !== "off" && allowed && calendars && <p className="group-note">{where}日程不带提醒，提醒仍由 HyTodo 发出。</p>}
     </>
   );
 }
@@ -177,7 +177,7 @@ export function BackgroundTip() {
   };
   return (
     <div className="tip-card">
-      <p>为确保提醒和小组件按时工作，请在系统设置中允许 NextTodo 自启动，并将省电策略设为“无限制”；如需在屏幕顶部弹出提醒，还需在通知设置的“提醒”中允许“悬浮通知”。此项也可在设置中找到。</p>
+      <p>为确保提醒和小组件按时工作，请在系统设置中允许 HyTodo 自启动，并将省电策略设为“无限制”；如需在屏幕顶部弹出提醒，还需在通知设置的“提醒”中允许“悬浮通知”。此项也可在设置中找到。</p>
       <div className="tip-actions">
         <button className="text-btn" onClick={dismiss}>
           关闭

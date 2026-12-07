@@ -653,3 +653,119 @@ table ai_settings:
         api_key BLOB NOT NULL,
         updated_at INTEGER NOT NULL
     , vision INTEGER NOT NULL DEFAULT 0 CHECK (vision IN (0, 1)), sealed INTEGER NOT NULL DEFAULT 1 CHECK (sealed IN (0, 1))) STRICT
+-- migration 34
+table ai_jobs:
+    CREATE TABLE "ai_jobs" (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        folder_id TEXT REFERENCES folders (id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK (kind IN ('organize', 'tidy')),
+        text TEXT NOT NULL,
+        local_time TEXT NOT NULL,
+        state TEXT NOT NULL CHECK (state IN ('waiting', 'running', 'failed', 'ready')),
+        error TEXT CHECK ((error IS NOT NULL) = (state = 'failed')),
+        suggestions TEXT CHECK ((suggestions IS NOT NULL) = (state = 'ready')),
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+    , run TEXT, reminders TEXT CHECK (reminders IS NULL OR json_valid(reminders)), day TEXT CHECK (day IS NULL OR kind = 'organize'), time TEXT CHECK (time IS NULL OR day IS NOT NULL), apply INTEGER NOT NULL DEFAULT 0 CHECK (apply IN (0, 1) AND (apply = 0 OR kind = 'tidy'))) STRICT
+-- migration 35
+table ai_jobs:
+    CREATE TABLE "ai_jobs" (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        folder_id TEXT REFERENCES folders (id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK (kind IN ('organize', 'tidy')),
+        text TEXT NOT NULL,
+        local_time TEXT NOT NULL,
+        state TEXT NOT NULL CHECK (state IN ('waiting', 'running', 'failed', 'ready')),
+        error TEXT CHECK ((error IS NOT NULL) = (state = 'failed')),
+        suggestions TEXT CHECK ((suggestions IS NOT NULL) = (state = 'ready')),
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+    , run TEXT, reminders TEXT CHECK (reminders IS NULL OR json_valid(reminders)), day TEXT CHECK (day IS NULL OR kind = 'organize'), time TEXT CHECK (time IS NULL OR day IS NOT NULL), apply INTEGER NOT NULL DEFAULT 0 CHECK (apply IN (0, 1) AND (apply = 0 OR kind = 'tidy')), to_tidy INTEGER NOT NULL DEFAULT 0 CHECK (to_tidy IN (0, 1) AND (to_tidy = 0 OR (kind = 'organize' AND state = 'failed')))) STRICT
+-- migration 36
+table ai_settings:
+    CREATE TABLE ai_settings (
+        user_id TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+        provider TEXT NOT NULL,
+        base_url TEXT NOT NULL,
+        model TEXT NOT NULL,
+        thinking TEXT NOT NULL CHECK (thinking IN ('off', 'low', 'high')),
+        api_key BLOB NOT NULL,
+        updated_at INTEGER NOT NULL
+    , vision INTEGER NOT NULL DEFAULT 0 CHECK (vision IN (0, 1)), sealed INTEGER NOT NULL DEFAULT 1 CHECK (sealed IN (0, 1)), format TEXT NOT NULL DEFAULT 'chat' CHECK (format IN ('chat', 'responses'))) STRICT
+-- migration 37
+index ai_configs_active:
+    CREATE UNIQUE INDEX ai_configs_active ON ai_configs (user_id) WHERE active
+index ai_configs_user:
+    CREATE INDEX ai_configs_user ON ai_configs (user_id)
+index sqlite_autoindex_ai_configs_1: no sql
+table ai_configs:
+    CREATE TABLE ai_configs (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        name TEXT,
+        provider TEXT NOT NULL,
+        base_url TEXT NOT NULL,
+        model TEXT NOT NULL,
+        thinking TEXT NOT NULL CHECK (thinking IN ('off', 'low', 'high')),
+        vision INTEGER NOT NULL CHECK (vision IN (0, 1)),
+        format TEXT NOT NULL CHECK (format IN ('chat', 'responses')),
+        api_key BLOB NOT NULL,
+        sealed INTEGER NOT NULL CHECK (sealed IN (0, 1)),
+        active INTEGER NOT NULL CHECK (active IN (0, 1)),
+        updated_at INTEGER NOT NULL
+    ) STRICT
+-- migration 38
+index ai_usage_user:
+    CREATE INDEX ai_usage_user ON ai_usage (user_id, at)
+table ai_usage:
+    CREATE TABLE ai_usage (
+        id INTEGER PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        at INTEGER NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('organize', 'tidy', 'test')),
+        model TEXT NOT NULL,
+        error TEXT,
+        input_tokens INTEGER,
+        cached_tokens INTEGER,
+        output_tokens INTEGER,
+        reasoning_tokens INTEGER,
+        first_ms INTEGER,
+        total_ms INTEGER NOT NULL
+    ) STRICT
+-- migration 39
+-- migration 40
+table tasks:
+    CREATE TABLE tasks (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        number INTEGER NOT NULL,
+        folder_id TEXT REFERENCES folders (id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        done_at INTEGER,
+        due_date TEXT,
+        due_time TEXT CHECK (due_time IS NULL OR due_date IS NOT NULL),
+        sort_key TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        created_via TEXT,
+        updated_via TEXT, repeat_every INTEGER CHECK (repeat_every IS NULL OR (repeat_every BETWEEN 1 AND 365 AND due_date IS NOT NULL AND done_at IS NULL)), repeat_unit TEXT CHECK ((repeat_unit IS NULL) = (repeat_every IS NULL) AND (repeat_unit IS NULL OR repeat_unit IN ('day', 'week', 'month'))), repeat_from TEXT CHECK ((repeat_from IS NULL) = (repeat_every IS NULL) AND (repeat_from IS NULL OR repeat_from IN ('due', 'done'))), repeat_days INTEGER CHECK (repeat_days IS NULL OR (repeat_unit IS 'week' AND repeat_days BETWEEN 1 AND 127)), completion_count INTEGER CHECK (completion_count IS NULL OR completion_count >= 1), last_completed TEXT CHECK ((last_completed IS NULL) = (completion_count IS NULL)), repeat_monthdays INTEGER CHECK (repeat_monthdays IS NULL OR (repeat_unit IS 'month' AND repeat_monthdays BETWEEN 1 AND 2147483647)), start_date TEXT CHECK (start_date IS NULL OR due_date IS NULL OR start_date <= due_date), created_by TEXT NOT NULL DEFAULT '', updated_by TEXT NOT NULL DEFAULT '', start_time TEXT CHECK (
+        start_time IS NULL
+        OR (start_date IS NOT NULL AND (due_date IS NULL OR due_time IS NULL OR start_date < due_date OR start_time <= due_time))
+    ), repeat_until TEXT CHECK (repeat_until IS NULL OR (repeat_every IS NOT NULL AND repeat_until >= due_date)), repeat_lunar INTEGER NOT NULL DEFAULT 0 CHECK (repeat_lunar IN (0, 1) AND (repeat_lunar = 0 OR (repeat_unit IS 'month' AND repeat_monthdays IS NOT NULL AND repeat_monthdays BETWEEN 1 AND 1073741823))), reminders TEXT CHECK (reminders IS NULL OR json_valid(reminders)), due_after TEXT CHECK (due_after IS NULL OR json_valid(due_after)), unlocked_on TEXT CHECK (unlocked_on IS NULL OR due_after IS NOT NULL), dropped INTEGER NOT NULL DEFAULT 0 CHECK (dropped IN (0, 1) AND (dropped = 0 OR done_at IS NOT NULL)), repeat_legal INTEGER NOT NULL DEFAULT 0 CHECK (repeat_legal IN (0, 1) AND (repeat_legal = 0 OR (repeat_every IS 1 AND repeat_unit IS 'week' AND repeat_days IS 31))), start_reminders TEXT CHECK (start_reminders IS NULL OR (start_date IS NOT NULL AND json_valid(start_reminders))), remind_at TEXT CHECK (remind_at IS NULL OR json_valid(remind_at)), starred INTEGER NOT NULL DEFAULT 0 CHECK (starred IN (0, 1)),
+        UNIQUE (owner_id, number)
+    ) STRICT
+-- migration 41
+index extras_owner:
+    CREATE INDEX extras_owner ON extras (owner_id, kind)
+index sqlite_autoindex_extras_1: no sql
+table extras:
+    CREATE TABLE extras (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+        kind TEXT NOT NULL,
+        data TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    ) STRICT

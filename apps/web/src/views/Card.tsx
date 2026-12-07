@@ -141,7 +141,7 @@ export function CardOut({ failed }: { failed?: string }) {
       <div className="card-out">
         {failed && <p>{failed}</p>}
         <button className="filled-btn" onClick={() => void NextTodo.openApp({ url: "nexttodo://home" })}>
-          {failed ? "打开 NextTodo" : "打开 NextTodo 登录"}
+          {failed ? "打开 HyTodo" : "打开 HyTodo 登录"}
         </button>
       </div>
     </CardPage>

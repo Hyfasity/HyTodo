@@ -539,7 +539,7 @@ impl Trouble {
             Trouble::Stopped => "同步已停止".into(),
             Trouble::Drive(f) => f.message().to_owned(),
             Trouble::Here(e) => format!("本机的数据出错：{e}"),
-            Trouble::NewerVersion => "网盘里有更新版本的 NextTodo 写的数据，请先更新 App".into(),
+            Trouble::NewerVersion => "网盘里有更新版本的 HyTodo 写的数据，请先更新 App".into(),
             Trouble::Unreadable(why) => format!("网盘里的数据无法读取：{why}"),
             Trouble::Replaced => "网盘里的文件夹换过了，请重新开启同步".into(),
             Trouble::Taken => "其他设备刚刚开启了同步，请重新开启：会用网盘里的数据替换这台设备上的全部数据".into(),
@@ -1173,18 +1173,18 @@ fn snapshots(names: &[String]) -> Vec<i64> {
     numbers
 }
 
-/// Whether `name` is that of a generation's folder, or of anything NextTodo names by a UUIDv7.
+/// Whether `name` is that of a generation's folder, or of anything HyTodo names by a UUIDv7.
 fn generation(name: &str) -> bool {
     named_at(name).is_some()
 }
 
-/// When what NextTodo named `name` was made: its name is a UUIDv7.
+/// When what HyTodo named `name` was made: its name is a UUIDv7.
 fn named_at(name: &str) -> Option<i64> {
     Uuid::parse_str(name).ok().and_then(made_at)
 }
 
 /// When UUIDv7 `id` was made, in milliseconds. Other versions have times too, which no id of
-/// NextTodo's is: a folder named so is someone else's.
+/// HyTodo's is: a folder named so is someone else's.
 fn made_at(id: Uuid) -> Option<i64> {
     if id.get_version_num() != 7 {
         return None;

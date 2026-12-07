@@ -28,7 +28,7 @@ export function LocalMode() {
       .restore((body) => confirm({ title: "用备份替换这台设备上的全部数据？", body, ok: "恢复", danger: true }), session)
       .catch((e) => snack(forUser("恢复", e)));
   const leave = async () => {
-    const body = "本机数据保留在这台设备上，再次选择“在本机使用”即可继续使用。NextTodo 将重新启动。";
+    const body = "本机数据保留在这台设备上，再次选择“在本机使用”即可继续使用。HyTodo 将重新启动。";
     if (!(await confirm({ title: "改用服务器？", body, ok: "改用服务器" }))) return;
     await local.leave(session).catch((e) => snack(forUser("改用服务器", e)));
   };

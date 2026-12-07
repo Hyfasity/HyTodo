@@ -4,9 +4,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::model::{
-    Accent, AddTo, AiJobId, AttachmentId, Date, DefaultReminders, Description, Due, DueAfter, FileName, FileSize, FolderColor, FolderIcon,
-    FolderId, JobKind, JobText, KeepDone, LocalTime, MediaType, MutationId, Name, Occurrence, Remind, RemindAt, SortKey, TaskId, Time,
-    Title, nullable,
+    Accent, AddTo, AiJobId, AttachmentId, Date, DefaultReminders, Description, Due, DueAfter, Extra, ExtraId, FileName, FileSize, FolderColor,
+    FolderIcon, FolderId, JobKind, JobText, KeepDone, LocalTime, MediaType, MutationId, Name, Occurrence, Remind, RemindAt, SortKey, TaskId,
+    Time, Title, nullable,
 };
 
 pub const MAX_OPS: usize = 1000;
@@ -189,6 +189,10 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         done_at: Option<i64>,
+        /// Kept in sight or not, a star (docs/design.md#星标).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        starred: Option<bool>,
         /// The day on the device that marks a task done: a repeating task's next due date counts
         /// from it, so it must be given for one.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -324,6 +328,14 @@ pub enum Op {
         #[ts(as = "Option<bool>", optional)]
         if_unset: bool,
     },
+    /// Puts one of the user's own extras as it is given: made if it is not there yet, changed if it
+    /// is (docs/design/extras.md). Sent whole, so that a habit's check-in and a day counted are the
+    /// same kind of change.
+    #[serde(rename = "extra.put")]
+    ExtraPut { extra: Extra },
+    /// Takes one away, with what belongs to it: a habit's check-ins, a focus session.
+    #[serde(rename = "extra.delete")]
+    ExtraDelete { id: ExtraId },
     #[serde(rename = "undo")]
     Undo { mutation: MutationId },
 }

@@ -1,6 +1,6 @@
 //! What a change did, entity by entity, before and after.
 
-use super::{AiJob, Attachment, Completion, Dependency, Folder, Person, Prefs, Share, Task};
+use super::{AiJob, Attachment, Completion, Dependency, Extra, Folder, Person, Prefs, Share, Task};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -21,6 +21,9 @@ pub enum Effect {
     Person(Change<Person>),
     /// The user's settings that go with the account changed, seen by the user alone.
     Prefs(Updated<Prefs>),
+    /// One of the user's own extras: a day counted, a habit, a check-in, a focus session
+    /// (docs/design/extras.md). Seen by the user alone.
+    Extra(Change<Extra>),
 }
 
 impl Effect {

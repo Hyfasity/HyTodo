@@ -60,6 +60,8 @@ const TABLES: &[(&str, Kept)] = &[
     ("files", Kept::Shared),
     ("attachments", Kept::Shared),
     ("ai_notes", Kept::Shared),
+    // 重要日期、习惯和打卡、专注记录：用户自己的，但跟着共享数据一起走。
+    ("extras", Kept::Shared),
     (
         "mutations",
         Kept::Partly(&[
@@ -271,7 +273,7 @@ mod tests {
         super::unpack(&super::take(&db, &dir).unwrap(), &snapshot).unwrap();
         let c = Connection::open(&snapshot).unwrap();
         let version: i64 = c.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 33);
+        assert_eq!(version, 35);
         c.pragma_update(None, "user_version", version + 1).unwrap();
         assert!(crate::backup::convert(&snapshot, None).unwrap_err().is::<crate::db::Newer>());
         c.pragma_update(None, "user_version", version).unwrap();

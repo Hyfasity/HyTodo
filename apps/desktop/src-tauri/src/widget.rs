@@ -122,22 +122,38 @@ fn update<T>(app: &AppHandle, change: impl FnOnce(&mut Kept) -> Result<T, String
 }
 
 pub fn start(app: &AppHandle) {
-    match kept(app) {
-        Ok(kept) => {
-            for (i, widget) in kept.widgets.iter().enumerate() {
-                let frame = widget
-                    .frame
-                    .filter(|f| on_screen(app, f))
-                    .unwrap_or_else(|| corner(app, widget.frame.map_or(SIZE, |f| (f.width, f.height)), i));
-                if let Err(e) = build(app, &widget.label(), frame, None) {
-                    tracing::warn!("desktop widget not shown: {e}");
-                }
-            }
-        }
-        Err(e) => tracing::warn!("desktop widgets not read: {e}"),
+    if let Err(e) = show_missing(app) {
+        tracing::warn!("desktop widgets not shown: {e}");
     }
     #[cfg(windows)]
     watch(app.clone());
+}
+
+/// Makes the windows of the widgets kept but no longer open, where they were: one whose window was
+/// lost behind the app's back is still recorded, and comes back rather than staying lost until the
+/// app is started again (docs/desktop.md#桌面小组件).
+fn show_missing(app: &AppHandle) -> Result<(), String> {
+    let kept = kept(app)?;
+    for (i, widget) in kept.widgets.iter().enumerate() {
+        let label = widget.label();
+        if app.get_webview_window(&label).is_some() {
+            continue;
+        }
+        let frame = widget
+            .frame
+            .filter(|f| on_screen(app, f))
+            .unwrap_or_else(|| corner(app, widget.frame.map_or(SIZE, |f| (f.width, f.height)), i));
+        build(app, &label, frame, None).map_err(|e| for_user("重新显示桌面小组件", &e))?;
+    }
+    Ok(())
+}
+
+/// Puts back the widgets whose window is gone, for the settings' page to call as it opens: the way to
+/// one that is not to be seen any more, without starting the app over.
+#[tauri::command]
+pub async fn restore_widgets(app: AppHandle) -> Result<(), String> {
+    let _turn = TURN.lock().unwrap();
+    show_missing(&app)
 }
 
 #[derive(Serialize)]
@@ -229,7 +245,7 @@ fn frame_of(window: &Window) -> Option<Frame> {
 /// it, which the page keeps from then on.
 fn build(app: &AppHandle, label: &str, frame: Frame, first: Option<&str>) -> tauri::Result<()> {
     let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::default())
-        .title("NextTodo")
+        .title("HyTodo")
         .position(frame.x, frame.y)
         .inner_size(frame.width, frame.height)
         .min_inner_size(LEAST.0, LEAST.1)

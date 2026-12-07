@@ -8,6 +8,8 @@ import type { DefaultReminders } from "./DefaultReminders";
 import type { Description } from "./Description";
 import type { Due } from "./Due";
 import type { DueAfter } from "./DueAfter";
+import type { Extra } from "./Extra";
+import type { ExtraId } from "./ExtraId";
 import type { FileName } from "./FileName";
 import type { FileSize } from "./FileSize";
 import type { FolderColor } from "./FolderColor";
@@ -84,6 +86,10 @@ due?: Due | null,
  */
 due_after?: DueAfter | null, sort_key?: SortKey, done?: boolean, done_at?: number, 
 /**
+ * Kept in sight or not, a star (docs/design.md#星标).
+ */
+starred?: boolean, 
+/**
  * The day on the device that marks a task done: a repeating task's next due date counts
  * from it, so it must be given for one.
  */
@@ -118,4 +124,4 @@ reminders?: DefaultReminders, } | { "op": "ai_job.delete", id: AiJobId, } | { "o
  * Only those not set yet: a device's own settings going into the account
  * (docs/ui/settings.md#跟着账号的设置).
  */
-if_unset?: boolean, } | { "op": "undo", mutation: MutationId, };
+if_unset?: boolean, } | { "op": "extra.put", extra: Extra, } | { "op": "extra.delete", id: ExtraId, } | { "op": "undo", mutation: MutationId, };

@@ -31,7 +31,7 @@ public class NextTodoPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
     /// In the temporary directory, the attachments' files written to be opened or saved.
     private static let attachments = FileManager.default.temporaryDirectory.appendingPathComponent("attachments")
     /// Writing the attachments' files, one at a time.
-    private let files = DispatchQueue(label: "cn.juniexd.nexttodo.attachments")
+    private let files = DispatchQueue(label: "cn.juniexd.hytodo.attachments")
     /// Who hears what the user picks in the document picker showing; on the main thread.
     private var picked: ((URL?) -> Void)?
     /// The file the preview showing has.

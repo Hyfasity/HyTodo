@@ -1,7 +1,9 @@
 // What can be done to tasks from anywhere: complete or reopen, move, delete, open or close, link.
 
 import type { Due } from "../api/types/Due";
+import type { ExtraId } from "../api/types/ExtraId";
 import type { FolderId } from "../api/types/FolderId";
+import type { Op } from "../api/types/Op";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
 import { v7 as uuidv7 } from "uuid";
@@ -61,7 +63,7 @@ export function useTaskActions(): RowActions & {
       ended = rest;
     }
     const repeating = completing && !ended && t.due?.repeat !== undefined;
-    const r = commit([
+    const ops: Op[] = [
       {
         op: "task.update",
         id: t.id,
@@ -73,7 +75,18 @@ export function useTaskActions(): RowActions & {
         ...(completing && { today: isoDate(new Date()) }),
         ...(repeating && { occurrence: occurrence(t) }),
       },
-    ]);
+    ];
+    // 连着打卡的习惯：这一天还没打勾的，跟着完成一起记下，和完成同一笔——撤销时一起撤
+    // （docs/design/extras.md#习惯）。
+    if (completing) {
+      const day = isoDate(new Date());
+      for (const habit of board().extrasOf("habit")) {
+        if (habit.archived || !habit.task_ids?.includes(t.id)) continue;
+        if (board().extrasOf("habit_check").some((c) => c.habit_id === habit.id && c.day === day)) continue;
+        ops.push({ op: "extra.put", extra: { kind: "habit_check", id: uuidv7() as ExtraId, habit_id: habit.id, day } });
+      }
+    }
+    const r = commit(ops);
     if (!r) return;
     if (!completing) {
       marking.pop(t.id);

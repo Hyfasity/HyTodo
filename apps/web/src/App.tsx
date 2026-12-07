@@ -3,7 +3,7 @@ import * as local from "./local";
 import { Session } from "./session";
 import { Root } from "./ui/Root";
 import { forUser } from "./ui/feedback";
-import { inPanel } from "./desktop";
+import { inFocus, inPanel } from "./desktop";
 import { inCard } from "./mobile";
 import { unlock, useLocked, usePrivacyLock } from "./lock";
 import { started } from "./updates";
@@ -11,6 +11,7 @@ import { LockScreen } from "./views/Lock";
 import { CardOut } from "./views/Card";
 import { Login, StartFailedPage } from "./views/Login";
 import { Main } from "./views/Main";
+import { FocusMini } from "./views/FocusMini";
 import { PanelLocked, PanelOut } from "./views/Panel";
 
 type State =
@@ -52,6 +53,8 @@ export function App() {
   }, []);
 
   if (state.kind === "loading") return null;
+  // 番茄钟浮窗：只是那个计时器的另一个窗口，登录之前不画。
+  if (inFocus) return state.kind === "in" ? <FocusMini /> : null;
   if (inPanel && state.kind !== "in") {
     return (
       <Root className="app phone panel">

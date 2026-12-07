@@ -1,0 +1,189 @@
+/* 番茄钟（docs/ui/focus.md）：上面一块计时卡，下面左边记录、右边农田。 */
+
+/* 计时卡：表情、计时圈、模式与事项 */
+.focus { display: flex; flex-direction: column; gap: 14px; }
+.focus-card { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 18px; background: var(--group-bg); box-shadow: var(--shadow-1); }
+.focus-mascot { display: flex; flex: none; align-items: flex-end; width: 126px; height: 126px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 100%); transition: opacity .3s var(--ease); }
+.focus-mascot.away { opacity: 0; }
+.focus-ring { position: relative; flex: none; width: 186px; height: 186px; }
+.focus-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.focus-ring circle { fill: none; stroke-width: 7; }
+.focus-ring .track { stroke: var(--outline-variant); }
+.focus-ring .arc { stroke: var(--primary); stroke-linecap: round; transition: stroke-dashoffset .3s linear; }
+.focus-card.rest .arc { stroke: #2f9e6f; }
+.focus-read { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 3px; }
+.focus-read b { font-size: 34px; font-weight: 500; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
+.focus-read small { font-size: 12px; color: var(--outline); }
+.focus-side { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; }
+.focus-modes { display: inline-flex; align-self: flex-start; padding: 2px; border-radius: 11px; background: var(--surface-container); }
+.focus-modes button { height: 26px; padding: 0 12px; border-radius: 9px; font-size: 11.5px; color: var(--on-surface-variant); }
+.focus-modes button.on { background: var(--seg-on); font-weight: 600; color: var(--on-surface); box-shadow: var(--shadow-1); }
+.focus-lens { display: flex; gap: 6px; }
+.focus-lens button { height: 26px; padding: 0 11px; border-radius: 13px; background: var(--surface); font-size: 11.5px; color: var(--on-surface-variant); white-space: nowrap; }
+.focus-lens button.on { background: color-mix(in srgb, var(--primary) 16%, transparent); font-weight: 600; color: var(--primary); }
+.focus-note { margin: 0; font-size: 11.5px; color: var(--outline); }
+.focus-task { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.focus-task > span { flex: none; font-size: 11.5px; color: var(--outline); }
+.focus-task select {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 8px;
+  background: var(--surface);
+  font: 400 12.5px var(--font);
+  color: var(--on-surface);
+}
+.focus-buttons { display: flex; align-items: center; gap: 8px; }
+.focus-start { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 18px; border-radius: 10px; background: var(--primary); font-size: 13.5px; font-weight: 500; color: var(--on-primary); }
+.focus-start:disabled { opacity: .45; }
+.focus-stop { display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 14px; border: 1px solid var(--outline-variant); border-radius: 10px; background: var(--surface); font-size: 13px; color: var(--on-surface-variant); }
+.focus-plain { display: grid; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--on-surface-variant); place-items: center; }
+
+/* 下面两栏：记录、农田 */
+.focus-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+.focus-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: var(--group-bg); box-shadow: var(--shadow-1); }
+.focus-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.focus-head b { margin-right: auto; font-size: 13px; font-weight: 600; }
+.focus-head span { flex: none; font-size: 11.5px; color: var(--outline); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.focus-back { flex: none; height: 24px; padding: 0 9px; border-radius: 8px; background: var(--surface-container); font-size: 11px; color: var(--on-surface-variant); }
+.focus-back:disabled { opacity: .4; }
+/* 「数据」：和「回到今天」一样高，但用主色淡底，一眼看得见是入口。 */
+.focus-stat-btn { flex: none; height: 24px; padding: 0 10px; border-radius: 8px; background: color-mix(in srgb, var(--primary) 14%, var(--surface-container)); font-size: 11px; font-weight: 600; color: var(--primary); }
+.focus-stat-btn:hover { background: color-mix(in srgb, var(--primary) 22%, var(--surface-container)); }
+.focus-log { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.focus-log li { display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 9px; font-size: 12.5px; }
+.focus-log li:nth-child(odd) { background: var(--surface-container); }
+.focus-at { flex: none; min-width: 72px; color: var(--outline); font-variant-numeric: tabular-nums; }
+.focus-what { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-min { flex: none; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.focus-none { margin: 2px 0 4px; font-size: 12px; color: var(--outline); }
+
+/* 农田：土是土的颜色，不是主色调淡了的样子，种过番茄的地才像一块庄稼地。 */
+.farm, .farm-month { --earth: #6b8f5a; }
+:root[data-theme="dark"] .farm, :root[data-theme="dark"] .farm-month { --earth: #8cba78; }
+.farm { display: flex; flex-direction: column; gap: 6px; }
+
+/* 一周的切换：一段日期，前后各一个箭头。 */
+.farm-bar { display: flex; align-items: center; gap: 6px; }
+.farm-range { flex: 1; font-size: 11px; letter-spacing: .2px; color: var(--outline); font-variant-numeric: tabular-nums; }
+.farm-nav { display: grid; flex: none; width: 22px; height: 22px; border-radius: 7px; background: var(--surface-container); font-size: 13px; line-height: 1; color: var(--on-surface-variant); place-items: center; }
+.farm-nav:hover { background: color-mix(in srgb, var(--primary) 12%, var(--surface-container)); color: var(--primary); }
+
+/* 七块正方形，像日历一样排一行；窄了自己换成四块一行。 */
+.farm-plots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.farm-day { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.farm-plot {
+  overflow: hidden;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--earth) var(--soil, 10%), var(--surface-container));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--earth) 18%, transparent);
+  cursor: default;
+  transition: transform .18s var(--ease), box-shadow .2s var(--ease), background .45s var(--ease);
+}
+.farm-plot.grown { cursor: pointer; }
+.farm-plot.grown:hover { transform: translateY(-2px); }
+.farm-plot[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
+
+/* 格子里：左上是日期，右下是收成，空的一天只在中间留一个很淡的点。 */
+.farm-date { position: absolute; top: 5px; left: 7px; font-size: 11px; line-height: 1; color: var(--outline); font-variant-numeric: tabular-nums; }
+.farm-plot.today .farm-date { font-weight: 600; color: var(--primary); }
+.farm-plot.today .farm-date::after { content: ""; display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%; background: var(--primary); vertical-align: 1px; }
+.farm-count { position: absolute; right: 6px; bottom: 4px; font-size: 11px; font-weight: 600; line-height: 1; color: var(--on-surface); font-variant-numeric: tabular-nums; }
+.farm-dot { position: absolute; top: 50%; left: 50%; font-size: 15px; line-height: 1; color: color-mix(in srgb, var(--outline) 40%, transparent); transform: translate(-50%, -50%); }
+.farm-dow { font-size: 10px; color: var(--outline); text-align: center; }
+
+/* 一株番茄苗：图是贴纸画风的那一株（粗描边、平涂），底下一小撮更深的土，像刚种下去。
+   位置、歪斜、大小、翻面都由 Farm.tsx 按这一格的收成定，随机但有章法。 */
+.farm-plant {
+  position: absolute;
+  top: var(--y, 50%);
+  left: var(--x, 50%);
+  /* 一株就一株大一点，三株就各小一点：图里种得少，苗才看得清。 */
+  width: var(--w, 30%);
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--k, 1)) scaleX(var(--flip, 1));
+  transform-origin: 50% 88%;
+  animation: farm-drop .4s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.farm-plant img { display: block; width: 100%; height: auto; object-fit: contain; }
+@keyframes farm-drop {
+  from { opacity: 0; transform: translate(-50%, -34%) rotate(var(--r, 0deg)) scale(calc(var(--k, 1) * .8)) scaleX(var(--flip, 1)); }
+}
+
+/* 右下角的收成：苗底下压着土，数字垫一层浅浅的底才看得清，也不挡住那几颗果。 */
+.farm-more {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  padding: 1px 4px 2px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--on-surface);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 月历缩略图：一小格一天，窄一点当缩略。 */
+/* 月历摆在田下面：整月一格一天，看着像一张小热力图，不再挤在右上角。 */
+.farm-month-wrap { display: flex; align-items: flex-start; gap: 8px; padding-top: 2px; }
+.farm-month-cap { flex: none; padding-top: 3px; font-size: 11px; color: var(--outline); font-variant-numeric: tabular-nums; }
+.farm-month { display: grid; flex: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; min-width: 0; }
+.farm-week { padding-bottom: 1px; font-size: 10px; color: var(--outline); text-align: center; }
+.farm-cell {
+  display: grid;
+  height: 20px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--earth) var(--soil, 10%), var(--surface-container));
+  font-size: 9.5px;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+  place-items: center;
+  transition: background .3s var(--ease);
+}
+.farm-cell.grown { color: var(--on-surface); font-weight: 600; }
+.farm-cell.today { box-shadow: inset 0 0 0 1.5px var(--primary); }
+.farm-cell.on { box-shadow: 0 0 0 1.5px var(--primary); font-weight: 700; }
+.farm-cell:disabled { opacity: .35; }
+
+/* 统计：数字大、标签小 */
+.focus-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding-top: 2px; }
+.focus-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.focus-stat b { font-size: 21px; font-weight: 600; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.focus-stat b em { margin-left: 2px; font-size: 11px; font-style: normal; font-weight: 400; color: var(--outline); }
+.focus-stat span { font-size: 11px; line-height: 1.3; color: var(--outline); }
+
+@media (max-width: 900px) {
+  .focus-cols { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .focus-card { flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .focus-side { width: 100%; }
+  /* 一周七块窄了排不下，换四块一行自己往下走。 */
+  .farm-plots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .focus-mascot { display: none; }
+  .focus-ring { width: 150px; height: 150px; }
+  .focus-read b { font-size: 28px; }
+  .focus-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farm-plant { animation: none; }
+  .focus-mascot, .farm-cell, .farm-plot { transition: none; }
+}

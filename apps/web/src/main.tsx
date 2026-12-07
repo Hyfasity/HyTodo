@@ -14,6 +14,7 @@ import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { listenForFailures } from "./ui/failures";
 import { preloadMarkdown } from "./ui/lazy-markdown";
 import { limitBrowserMenu } from "./ui/menu";
+import { inFocus } from "./desktop";
 import { restorePage } from "./views/Panel";
 import "./index.css";
 import { applyTheme } from "./theme";
@@ -27,6 +28,7 @@ refuseStrayDrops();
 // The macOS app draws under the title bar, around the window's buttons.
 if (app === "desktop" && desktopOs === "macOS") document.documentElement.classList.add("macos");
 if (app === "desktop") void applyZoom();
+if (inFocus) document.documentElement.classList.add("in-focus");
 if (desktop.inPanel) {
   document.documentElement.classList.add("in-panel");
   if (desktop.inWidget) {
@@ -46,7 +48,8 @@ if (!native) registerSW({ immediate: true });
 /** What the app needs before it shows. */
 async function start() {
   await Promise.all([loadServer(), loadMode(), loadAiMode()]);
-  if (app) await (phoneApp ? mobile : desktop).listen();
+  // 番茄钟浮窗只跟着 `nexttodo.focus` 走，主窗口那几件听来的事（打开、锁定）与它无关。
+  if (app && !inFocus) await (phoneApp ? mobile : desktop).listen();
   // Locked by now if left long enough, for nothing of the app to show (docs/design.md#隐私锁).
   if (!phoneApp) startLock();
 }

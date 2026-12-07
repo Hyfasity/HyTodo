@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use nexttodo_core::board::{Board, Now, Snapshot, Status};
 use nexttodo_core::lunar;
 use nexttodo_core::model::{
-    AiJob, Change, Completion, Date, DefaultReminders, Due, DueAfter, Effect, Folder, FolderId, Holder, JobState, Link, Period, Person,
-    Prefs, Remind, RemindBefore, RemindOn, Repeat, RepeatFrom, Task, TaskId, Time, Weekdays,
+    AiJob, Change, Completion, Date, DefaultReminders, Due, DueAfter, Effect, Extra, Folder, FolderId, Holder, JobState, Link, Period,
+    Person, Prefs, Remind, RemindBefore, RemindOn, Repeat, RepeatFrom, Task, TaskId, Time, Weekdays,
 };
 use serde::Serialize;
 
@@ -428,6 +428,7 @@ impl Names {
             | Effect::AiJob(_)
             | Effect::Share(_)
             | Effect::Person(_)
+            | Effect::Extra(_)
             | Effect::Prefs(_) => {}
         }
     }
@@ -520,6 +521,9 @@ enum Kind {
     MemberAdded,
     MemberRemoved,
     PersonRenamed,
+    ExtraAdded,
+    ExtraEdited,
+    ExtraDeleted,
 }
 
 impl Kind {
@@ -554,6 +558,9 @@ impl Kind {
             Kind::JobDeleted => ("移除 AI 整理请求", "移除 AI 整理请求", "条"),
             Kind::MemberAdded => ("添加成员", "添加成员", "人"),
             Kind::MemberRemoved => ("移除成员", "移除成员", "人"),
+            Kind::ExtraAdded => ("记下一件事", "记下", "件"),
+            Kind::ExtraEdited => ("修改一件事", "修改", "件"),
+            Kind::ExtraDeleted => ("删除一件事", "删除", "件"),
             Kind::PersonRenamed => ("用户改名", "改名", "人"),
         }
     }
@@ -561,15 +568,20 @@ impl Kind {
     /// Whether it adds what it is about, deletes it or changes it.
     fn change(self) -> LogChange {
         match self {
-            Kind::FolderCreated | Kind::TaskCreated | Kind::DepAdded | Kind::AttachmentAdded | Kind::JobCreated | Kind::MemberAdded => {
-                LogChange::Created
-            }
+            Kind::FolderCreated
+            | Kind::TaskCreated
+            | Kind::DepAdded
+            | Kind::AttachmentAdded
+            | Kind::JobCreated
+            | Kind::MemberAdded
+            | Kind::ExtraAdded => LogChange::Created,
             Kind::FolderDeleted
             | Kind::TaskDeleted
             | Kind::DepRemoved
             | Kind::AttachmentDeleted
             | Kind::JobDeleted
-            | Kind::MemberRemoved => LogChange::Deleted,
+            | Kind::MemberRemoved
+            | Kind::ExtraDeleted => LogChange::Deleted,
             Kind::FolderRenamed
             | Kind::FolderMoved
             | Kind::FolderSorted
@@ -586,7 +598,8 @@ impl Kind {
             | Kind::JobFailed
             | Kind::JobReady
             | Kind::JobRetried
-            | Kind::PersonRenamed => LogChange::Updated,
+            | Kind::PersonRenamed
+            | Kind::ExtraEdited => LogChange::Updated,
         }
     }
 
@@ -622,6 +635,9 @@ impl Kind {
             Kind::MemberAdded => "member_added",
             Kind::MemberRemoved => "member_removed",
             Kind::PersonRenamed => "person_renamed",
+            Kind::ExtraAdded => "extra_added",
+            Kind::ExtraEdited => "extra_edited",
+            Kind::ExtraDeleted => "extra_deleted",
         }
     }
 }
@@ -840,13 +856,31 @@ fn describe(e: &Effect, n: &Names) -> Vec<(Kind, String, Value)> {
             JobState::Ready => (Kind::JobReady, job_item(j), json!({ "job": j.id })),
         }],
         Effect::AiJob(Change::Deleted(j)) => vec![(Kind::JobDeleted, job_item(j), json!({ "job": j.id }))],
+        // 重要日期、习惯和打卡、专注记录：改动记录里只写是哪一件。
+        Effect::Extra(change) => {
+            let (kind, x) = match change {
+                Change::Created(x) => (Kind::ExtraAdded, x),
+                Change::Updated { after, .. } => (Kind::ExtraEdited, after),
+                Change::Deleted(x) => (Kind::ExtraDeleted, x),
+            };
+            vec![(kind, extra_name(x), json!({ "extra": x.id() }))]
+        }
+    }
+}
+
+/// What an extra is called in the changes: its title, or what it is.
+fn extra_name(x: &Extra) -> String {
+    match x {
+        Extra::Anniversary { title, .. } | Extra::Habit { title, .. } => title.as_str().to_owned(),
+        Extra::HabitCheck { day, .. } => format!("{} 的打卡", day.as_str()),
+        Extra::Focus { minutes, .. } => format!("专注 {minutes} 分钟"),
     }
 }
 
 /// The task to list a change by.
 fn number(e: &Effect, n: &Names) -> Option<i64> {
     match e {
-        Effect::Folder(_) | Effect::AiJob(_) | Effect::Share(_) | Effect::Person(_) | Effect::Prefs(_) => None,
+        Effect::Folder(_) | Effect::AiJob(_) | Effect::Share(_) | Effect::Person(_) | Effect::Prefs(_) | Effect::Extra(_) => None,
         Effect::Completion(Link::Added(r) | Link::Removed(r)) => n.tasks.get(&r.task_id).map(|(number, _)| *number),
         Effect::Task(Change::Created(t) | Change::Updated { after: t, .. } | Change::Deleted(t)) => Some(t.number),
         Effect::Dependency(Link::Added(d) | Link::Removed(d)) => n.tasks.get(&d.before).map(|(number, _)| *number),
@@ -1081,7 +1115,7 @@ fn detail(e: &Effect, n: &Names) -> Vec<LogItem> {
         }
         Effect::Dependency(Link::Added(d) | Link::Removed(d)) => format!("{} → {}", n.mention(d.before), n.mention(d.after)),
         // What their lines say is all there is to them.
-        Effect::AiJob(_) | Effect::Share(_) | Effect::Person(_) | Effect::Completion(_) | Effect::Prefs(_) => {
+        Effect::AiJob(_) | Effect::Share(_) | Effect::Person(_) | Effect::Completion(_) | Effect::Extra(_) | Effect::Prefs(_) => {
             return found
                 .into_iter()
                 .map(|(kind, text, _)| LogItem { text: format!("{} {text}", kind.words().0), change: kind.change(), fields: Vec::new() })

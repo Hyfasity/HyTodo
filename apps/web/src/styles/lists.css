@@ -41,6 +41,8 @@
 
 .task-main { min-width: 0; flex: 1; display: block; text-align: left; }
 .task-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+/* 星标（docs/design.md#星标）：标题前一颗实心的星，用提醒的琥珀色，和截止时间的颜色分开。 */
+.task-head > svg { flex: none; align-self: center; fill: var(--warn); color: var(--warn); }
 .task-title { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Whole, however long the title before it. */
 .task-step { flex: none; font-size: 13px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
@@ -170,6 +172,8 @@
 .done-toggle .row-inner { color: var(--on-surface-variant); font-size: 15px; min-height: 48px; }
 .done-toggle .chev { transition: transform .2s; margin-left: auto; }
 .done-toggle.open .chev { transform: rotate(90deg); }
+/* 更早的已完成事项：一次画一批，剩下的一行字请出来（views/lists.tsx 的 DoneBody）。 */
+.done-more { display: block; margin: 4px auto 16px; color: var(--primary); }
 /* Unfolding into place and folding away (ui/fold.tsx); clipped only meanwhile, so that a folder
    dragged out of its place in the tree still shows. */
 .fold { display: grid; grid-template-rows: 1fr; }

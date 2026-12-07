@@ -283,7 +283,7 @@ mod tests {
         assert!(told.starts_with("恢复失败：备份失败：") && !told.contains("os error"), "{told}");
         let bare = for_user("读取备份", &std::io::Error::other("unexpected end of file"));
         assert!(bare.starts_with("读取备份失败") && !bare.contains("unexpected"), "{bare}");
-        let written = anyhow::anyhow!("这不是 NextTodo 的备份，或者文件已损坏");
+        let written = anyhow::anyhow!("这不是 HyTodo 的备份，或者文件已损坏");
         assert_eq!(for_user("读取备份", written.as_ref()), format!("读取备份失败：{written}"));
     }
 }

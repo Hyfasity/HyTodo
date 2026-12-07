@@ -67,7 +67,7 @@ pub async fn export(State(st): State<AppState>, auth: Auth, Query(q): Query<Expo
     });
     let h = res.headers_mut();
     h.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/x-tar"));
-    let name = format!("NextTodo-{username}-{}.tar", q.today.unwrap_or_else(|| Date::utc(st.clock.now())).as_str());
+    let name = format!("HyTodo-{username}-{}.tar", q.today.unwrap_or_else(|| Date::utc(st.clock.now())).as_str());
     let disposition = format!("attachment; filename*=UTF-8''{}", encode(&name));
     h.insert(header::CONTENT_DISPOSITION, HeaderValue::from_str(&disposition).expect("encoded to ASCII"));
     h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
@@ -185,7 +185,7 @@ fn read(path: &Path) -> Result<(Snapshot, HashMap<Option<FolderId>, NoteText>), 
     match db::ours(&c) {
         Ok(true) => {}
         Ok(false) => return Err(not_ours()),
-        Err(e) if e.is::<db::Newer>() => return Err(ApiError::invalid("备份来自更新版本的 NextTodo，请先更新服务端", None)),
+        Err(e) if e.is::<db::Newer>() => return Err(ApiError::invalid("备份来自更新版本的 HyTodo，请先更新服务端", None)),
         Err(e) => return Err(failed(e)),
     }
     let users: Vec<String> = c.prepare("SELECT id FROM users")?.query_map([], |r| r.get(0))?.collect::<Result<_, _>>()?;

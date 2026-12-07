@@ -27,7 +27,7 @@ const COPY: &str = "backup.part";
 /// What a backup is, first in it: `{"format": 1}`.
 const MANIFEST: &str = "backup.json";
 
-pub(crate) const NOT_OURS: &str = "这不是 NextTodo 的备份，或者文件已损坏";
+pub(crate) const NOT_OURS: &str = "这不是 HyTodo 的备份，或者文件已损坏";
 
 /// Writes a backup of the data in `dir` to `to`, replacing what is there in one step: a tar of the
 /// files a consistent copy of the database lists, `files/<id>`, and of the copy, `nexttodo.db`.
@@ -183,7 +183,7 @@ fn unpack(from: &Path, part: &Path) -> anyhow::Result<Option<HashMap<AttachmentI
     Ok(Some(sizes))
 }
 
-/// Checks that the database at `copy` is NextTodo's, of this version or an earlier one, with one
+/// Checks that the database at `copy` is HyTodo's, of this version or an earlier one, with one
 /// user, and that `files`, a tar's, are what it lists, then migrates it and makes it the local user's.
 pub(crate) fn convert(copy: &Path, files: Option<HashMap<AttachmentId, u64>>) -> anyhow::Result<()> {
     let mut c = Connection::open(copy)?;

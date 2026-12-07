@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "nexttodo", version = VERSION, about = "NextTodo 命令行：查看和管理待办")]
+#[command(name = "nexttodo", version = VERSION, about = "HyTodo 命令行：查看和管理待办")]
 pub struct Cli {
     #[arg(long, global = true, help = "输出 JSON 数据")]
     pub json: bool,
@@ -330,7 +330,7 @@ pub enum Command {
     },
     #[command(about = "把这个账号自己的数据下载成备份文件：可以在本机模式里恢复，也可以导入别的账号")]
     Export {
-        #[arg(value_name = "文件", help = "存到哪个文件，默认当前目录下的 NextTodo-<用户名>-<日期>.tar")]
+        #[arg(value_name = "文件", help = "存到哪个文件，默认当前目录下的 HyTodo-<用户名>-<日期>.tar")]
         file: Option<PathBuf>,
     },
     #[command(about = "把备份文件（本机模式的备份，或导出的文件）加进这个账号，原有的数据不动")]
@@ -361,7 +361,7 @@ pub enum Command {
     Undo { batch: i64 },
     #[command(about = "MCP 服务器（stdio），转接到 NEXTTODO_URL 的服务器；本机模式的 App 用它接入 agent")]
     Mcp,
-    #[command(about = "教 agent 使用 NextTodo 的 skill")]
+    #[command(about = "教 agent 使用 HyTodo 的 skill")]
     Skill {
         #[command(subcommand)]
         command: Skill,

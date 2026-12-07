@@ -22,6 +22,11 @@ done_at: number | null,
  */
 dropped: boolean, 
 /**
+ * Kept in sight, starred (docs/design.md#星标): it comes first where the lists gather what is
+ * starred. Only the user who keeps it sees it.
+ */
+starred: boolean, 
+/**
  * The day it can start: it waits until then (docs/design/dates.md#开始时间). Not after the due date.
  */
 start: Date | null, 

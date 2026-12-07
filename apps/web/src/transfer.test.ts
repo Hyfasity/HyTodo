@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { readBackup } from "./transfer";
 
-const NOT_OURS = "这不是 NextTodo 的备份，或者文件已损坏";
+const NOT_OURS = "这不是 HyTodo 的备份，或者文件已损坏";
 const ID = "019a4b2c-0000-7000-8000-000000000001";
 type Bytes = Uint8Array<ArrayBuffer>;
 const bytes = (s: string): Bytes => new TextEncoder().encode(s);
@@ -45,7 +45,7 @@ test("a database alone is a backup from before there were attachments", async ()
 });
 
 test("a backup a newer version wrote asks for an update", async () => {
-  await expect(readBackup(tar(manifest(2), entry("nexttodo.db", DB)))).rejects.toThrow("备份来自更新版本的 NextTodo，请先更新服务端");
+  await expect(readBackup(tar(manifest(2), entry("nexttodo.db", DB)))).rejects.toThrow("备份来自更新版本的 HyTodo，请先更新服务端");
 });
 
 test("anything else is not a backup, and is read no further", async () => {

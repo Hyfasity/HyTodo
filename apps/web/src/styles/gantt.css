@@ -1,0 +1,83 @@
+/* The gantt page (docs/ui/gantt.md): the projects under 内容项目, a lane each and a colour each, their
+   steps as bars over the days from the week gone to the month to come. The lane's name stays while the
+   days scroll; a day is wide enough to say 精剪 in. */
+.gantt { --lane: 168px; --day: 52px; display: flex; flex-direction: column; min-height: 0; }
+.gantt-bar-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; }
+.gantt-month { display: flex; align-items: center; gap: 2px; }
+.gantt-month strong { min-width: 108px; font-size: 15px; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
+.gantt-today { height: 28px; margin-left: 4px; padding: 0 10px; border-radius: 14px; background: var(--surface-container); font-size: 12px; }
+.gantt-count { font-size: 12px; color: var(--outline); font-variant-numeric: tabular-nums; }
+.gantt-find { margin-left: auto; }
+.gantt-find input { width: 168px; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: var(--surface-container); font: 400 13px var(--font); color: var(--on-surface); outline: none; }
+.gantt-find input:focus { border-color: var(--primary); }
+.gantt-add { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--primary); font-size: 13px; font-weight: 500; color: var(--on-primary); }
+.gantt-add:disabled { opacity: .45; }
+.gantt-cancel { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: var(--on-surface-variant); }
+.gantt-cancel:hover, .gantt-cancel.on { background: var(--press); }
+/* 项目放在哪个文件夹：一个浅底的小胶囊，写着文件夹的名字，点开换一个（docs/ui/gantt.md#项目文件夹）。 */
+.gantt-root { display: flex; align-items: center; gap: 5px; max-width: 220px; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--surface-container); font-size: 12.5px; color: var(--on-surface-variant); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gantt-root:hover { background: var(--surface-high); }
+.gantt-scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 16px; }
+/* The days run past the window, so the scroll bar has to be seen. */
+.gantt-scroll::-webkit-scrollbar { height: 10px; }
+.gantt-scroll::-webkit-scrollbar-thumb { border-radius: 5px; background: var(--outline-variant); }
+.gantt-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* The form a project is written in. */
+.gantt-new { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: var(--group-bg); box-shadow: var(--shadow-1); }
+.gantt-new label { display: flex; flex-direction: column; gap: 4px; }
+.gantt-new label span { font-size: 11px; color: var(--outline); }
+.gantt-new input { height: 32px; padding: 0 10px; border: 1px solid var(--outline-variant); border-radius: 9px; background: var(--surface); font: 400 13px var(--font); color: var(--on-surface); outline: none; }
+.gantt-new input:focus { border-color: var(--primary); }
+.gantt-new p { flex-basis: 100%; margin: 0; font-size: 11px; line-height: 1.6; color: var(--outline); }
+/* 改模板：一行一道工序，名字、发布前多少天、删掉；下面加一道和存下。 */
+.gantt-steps { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.gantt-step { display: flex; align-items: center; gap: 8px; }
+.gantt-step > input { flex: 1; min-width: 0; }
+.gantt-step-day { flex-direction: row !important; align-items: center; gap: 4px !important; }
+.gantt-step-day input { width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
+.gantt-step-day span { font-size: 11px; color: var(--outline); }
+.gantt-step-del { display: grid; width: 28px; height: 28px; border-radius: 8px; color: var(--on-surface-variant); place-items: center; }
+.gantt-step-del:hover { background: var(--press); color: var(--error); }
+.gantt-step-acts { display: flex; gap: 8px; }
+
+.gantt-months, .gantt-days, .gantt-lane { display: grid; min-width: calc(var(--lane) + var(--days) * var(--day)); }
+.gantt-months { position: sticky; top: 0; z-index: 4; background: var(--surface); }
+.gantt-months span { padding: 6px 0 2px 8px; font-size: 12px; font-weight: 600; color: var(--on-surface-variant); border-left: 1px solid var(--outline-variant); }
+.gantt-days { position: sticky; top: 25px; z-index: 3; background: var(--surface); border-bottom: 1px solid var(--outline-variant); }
+.gantt-days span { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 0 5px; font-variant-numeric: tabular-nums; }
+.gantt-days b { font-size: 12px; font-weight: 500; color: var(--on-surface-variant); }
+.gantt-days small { font-size: 9px; color: var(--outline); }
+.gantt-days .week b, .gantt-days .week small { opacity: .62; }
+.gantt-days .today b { color: var(--primary); font-weight: 700; }
+.gantt-days .today small { color: var(--primary); }
+
+/* A line a day, and a bar's own column across it: the track takes every day's column. */
+.gantt-track { grid-column: 2 / -1; position: relative; background-image: linear-gradient(90deg, var(--outline-variant) 1px, transparent 1px); background-size: calc(100% / var(--days)) 100%; }
+.gantt-lane { border-top: 1px solid var(--outline-variant); }
+.gantt-gutter, .gantt-name { position: sticky; left: 0; z-index: 2; background: var(--surface); }
+.gantt-name { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 4px; border-right: 1px solid var(--outline-variant); }
+.gantt-dot { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+.gantt-name > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.gantt-name b { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; color: var(--on-surface); }
+.gantt-name small { font-size: 10px; color: var(--outline); font-variant-numeric: tabular-nums; }
+.gantt-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--primary); opacity: .5; }
+
+/* A bar: its project's colour, its step written on it, and its ends to drag by. */
+.gantt-bar { position: absolute; height: 23px; padding: 0 4px; border-radius: 6px; font-size: 11px; line-height: 23px; text-align: center; white-space: nowrap; color: #fff; cursor: grab; touch-action: none; }
+.gantt-bar .gantt-text { display: block; overflow: hidden; text-overflow: ellipsis; }
+.gantt-bar.dragging { z-index: 3; cursor: grabbing; box-shadow: 0 4px 12px rgba(0, 0, 0, .22); }
+/* Done: the project's colour still, a shade lighter, with a tick — the lane reads as one chain of work,
+   and how far along it is shows at a glance. */
+.gantt-bar.done { opacity: .74; }
+.gantt-bar.done .gantt-text::after { content: " ✓"; font-size: 10px; }
+.gantt-bar.dropped { opacity: .3; text-decoration: line-through; }
+.gantt-bar .gantt-hand { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; touch-action: none; }
+.gantt-bar .gantt-hand.left { left: 0; }
+.gantt-bar .gantt-hand.right { right: 0; }
+.gantt-empty { padding: 28px 4px; font-size: 13px; line-height: 1.7; color: var(--on-surface-variant); }
+@media (max-width: 720px) {
+  .gantt { --lane: 104px; --day: 44px; }
+  .gantt-name b { font-size: 12px; }
+  .gantt-find input { width: 108px; }
+}

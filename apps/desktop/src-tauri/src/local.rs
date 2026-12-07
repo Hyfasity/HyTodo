@@ -103,7 +103,7 @@ pub fn focused(app: &AppHandle) {
 
 /// The file dialog, attached to the window, for backups.
 fn dialog(app: &AppHandle) -> FileDialogBuilder<tauri::Wry> {
-    let dialog = app.dialog().file().add_filter("NextTodo 备份", &["db"]);
+    let dialog = app.dialog().file().add_filter("HyTodo 备份", &["db"]);
     match app.get_webview_window("main") {
         Some(window) => dialog.set_parent(&window),
         None => dialog,

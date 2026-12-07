@@ -7,7 +7,7 @@ import type { ImportBackup } from "./api/types/ImportBackup";
 import type { Imported } from "./api/types/Imported";
 import { MAX_FILE_SIZE } from "./attach";
 
-const NOT_OURS = "这不是 NextTodo 的备份，或者文件已损坏";
+const NOT_OURS = "这不是 HyTodo 的备份，或者文件已损坏";
 
 /** How backups are written that this version reads: `BACKUP_FORMAT` in crates/core/src/model/mod.rs. */
 const BACKUP_FORMAT = 1;
@@ -56,7 +56,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
     throw new Error(NOT_OURS);
   }
   if (typeof format !== "number") throw new Error(NOT_OURS);
-  if (format > BACKUP_FORMAT) throw new Error("备份来自更新版本的 NextTodo，请先更新服务端");
+  if (format > BACKUP_FORMAT) throw new Error("备份来自更新版本的 HyTodo，请先更新服务端");
   const files = new Map<string, Blob>();
   let database: Blob | undefined;
   for (const [name, blob] of rest) {

@@ -3,8 +3,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "cn.juniexd.nexttodo",
-  appName: "NextTodo",
+  appId: "cn.juniexd.hytodo",
+  appName: "HyTodo",
   webDir: "dist",
   // The bridge would log every call with its arguments, the password and the token among them.
   loggingBehavior: "none",

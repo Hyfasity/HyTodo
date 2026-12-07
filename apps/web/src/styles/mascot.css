@@ -1,0 +1,43 @@
+/* The stickers of my own avatar (docs/ui/mascot.md). They stand beside a line of text, never behind it:
+   the picture says the mood, the words still say what happened. */
+.mascot { display: block; flex: none; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+/* 空状态旁边的那一张。 */
+.empty.has-mascot { display: flex; align-items: center; gap: 14px; }
+.empty.has-mascot .mascot { width: 84px; height: 84px; }
+.empty.has-mascot p { margin: 0; }
+
+/* 每一页工具条末尾的那一张：不挡路、不抢戏，只是站在那儿。 */
+.bar-mascot { width: 40px; height: 40px; margin-left: auto; opacity: .92; }
+/* 工具条末尾本来就有个靠右对齐的按钮时，让它顶住，别再插一个 auto 外边距。 */
+.bar-mascot.tight { margin-left: 0; }
+@media (max-width: 720px) { .bar-mascot { display: none; } }
+
+/* 添加框（“添加到今天”那一条）的定位容器。 */
+.add-slot { position: relative; }
+/* 标题那块压在它上面：字不能被人的头发盖住。 */
+.desk .main-head { position: relative; z-index: 3; }
+
+/* 整页的那一位：从页面底边浮出来，只到腰就化进底色里，像印在纸上的一层水印。
+   它压在内容之上（z-index），所以列表再长、分组再多也挡不住它；很淡，也不吃指针，
+   字还是字。窄屏收起来。 */
+.page-deco {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: block;
+  /* 高度统一：各张图原本裁得松紧不一，按高度对齐，头就一样大，站成一排才像同一个人。 */
+  width: auto;
+  height: 268px;
+  max-width: 320px;
+  object-fit: contain;
+  object-position: bottom right;
+  opacity: .1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to top, #000 52%, rgba(0, 0, 0, .5) 78%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 52%, rgba(0, 0, 0, .5) 78%, transparent 100%);
+}
+:root[data-theme="dark"] .page-deco { opacity: .17; }
+@media (max-width: 900px) { .page-deco { display: none; } }

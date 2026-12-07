@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">NextTodo</string>
-    <string name="title_activity_main">NextTodo</string>
-    <string name="package_name">cn.juniexd.nexttodo</string>
+    <string name="app_name">HyTodo</string>
+    <string name="title_activity_main">HyTodo</string>
+    <string name="package_name">cn.juniexd.hytodo</string>
     <string name="widget_description">显示当前可做的事项，点圆圈即可完成</string>
     <string name="next_widget_name">接下来</string>
     <string name="agenda_widget_name">日程</string>

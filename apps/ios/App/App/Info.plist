@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
-	<string>NextTodo</string>
+	<string>HyTodo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,7 +32,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>拍照后加为事项的附件</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>连接局域网里的 NextTodo 服务器或 AI 模型</string>
+	<string>连接局域网里的 HyTodo 服务器或 AI 模型</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

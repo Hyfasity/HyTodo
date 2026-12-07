@@ -22,6 +22,8 @@ import type { Person } from "../api/types/Person";
 import type { Prefs } from "../api/types/Prefs";
 import type { Remind } from "../api/types/Remind";
 import type { Share } from "../api/types/Share";
+import type { Extra } from "../api/types/Extra";
+import type { ExtraId } from "../api/types/ExtraId";
 import type { Snapshot } from "../api/types/Snapshot";
 import type { Task } from "../api/types/Task";
 import type { TaskId } from "../api/types/TaskId";
@@ -47,6 +49,8 @@ export interface Data {
   jobs: Map<AiJobId, AiJob>;
   shares: Map<FolderId, Share>;
   people: Map<string, Person>;
+  /** 重要日期、习惯和打卡、专注记录，一件一条（docs/design/extras.md）。 */
+  extras: Map<ExtraId, Extra>;
   prefs?: Prefs;
 }
 
@@ -71,6 +75,7 @@ export function fromSnapshot(s: Base): Data {
     jobs: new Map(s.ai_jobs.map((j) => [j.id, j])),
     shares: new Map(s.shares.map((sh) => [sh.folder_id, sh])),
     people: new Map(s.people.map((p) => [p.id, p])),
+    extras: new Map((s.extras ?? []).map((x) => [x.id, x])),
     prefs: s.prefs,
   };
 }
@@ -85,6 +90,7 @@ export function toSnapshot(d: Data): Base {
     ai_jobs: [...d.jobs.values()],
     shares: [...d.shares.values()],
     people: [...d.people.values()],
+    extras: [...d.extras.values()],
     prefs: d.prefs,
   };
 }
@@ -99,6 +105,7 @@ export function copy(d: Data): Data {
     jobs: new Map(d.jobs),
     shares: new Map(d.shares),
     people: new Map(d.people),
+    extras: new Map(d.extras),
     prefs: d.prefs,
   };
 }
@@ -162,6 +169,18 @@ function set(d: Data, e: Effect, side: "before" | "after") {
       const [id, v] = [(e.before ?? e.after)!.id, e[side]];
       if (v) d.people.set(id, v);
       else d.people.delete(id);
+      return;
+    }
+    case "extra": {
+      const [id, v] = [(e.before ?? e.after)!.id, e[side]];
+      if (v) d.extras.set(id, v);
+      else d.extras.delete(id);
+      return;
+    }
+    case "extra": {
+      const [id, v] = [(e.before ?? e.after)!.id, e[side]];
+      if (v) d.extras.set(id, v);
+      else d.extras.delete(id);
       return;
     }
     case "prefs":
@@ -296,6 +315,7 @@ class Applier {
           description: op.description ?? "",
           done_at: op.done ? (op.done_at ?? now) : null,
           dropped: false,
+          starred: false,
           start: op.start ?? null,
           start_time: op.start_time,
           start_reminders: byStart(op.start_time, op.start_reminders ?? []),
@@ -344,6 +364,7 @@ class Applier {
           t.due_after = op.due_after ?? undefined;
         }
         if (op.sort_key !== undefined) t.sort_key = op.sort_key;
+        if (op.starred !== undefined) t.starred = op.starred;
         if (op.assign?.length || op.unassign?.length) {
           if (t.folder_id !== before.folder_id && t.folder_id) this.folder(t.folder_id);
           checkAssignees(this.space(t.folder_id), op.assign ?? []);
@@ -536,10 +557,40 @@ class Applier {
         if (!same(was, prefs)) this.push({ kind: "prefs", before: was, after: prefs });
         return;
       }
+      case "extra.put": {
+        const before = this.d.extras.get(op.extra.id) ?? null;
+        if (!before || !same(before, op.extra)) this.push({ kind: "extra", before, after: op.extra });
+        return;
+      }
+      case "extra.delete": {
+        // 不在的就是已经删掉了，跟着服务端一样当成功。
+        if (this.d.extras.has(op.id)) this.deleteExtra(op.id);
+        return;
+      }
       case "undo":
         this.undo(op.mutation);
         return;
     }
+  }
+
+  /** Writes one of the user's own extras, as the server does: made if it is not there, changed if it
+   * is something else now. */
+  private putExtra(after: Extra) {
+    const before = this.d.extras.get(after.id) ?? null;
+    if (!before || !same(before, after)) this.push({ kind: "extra", before, after });
+  }
+
+  /** Takes one away: a habit takes its check-ins with it, each a change of its own so that undoing
+   * puts them back. */
+  private deleteExtra(id: ExtraId) {
+    const before = this.d.extras.get(id);
+    if (!before) return;
+    if (before.kind === "habit") {
+      for (const x of [...this.d.extras.values()]) {
+        if (x.kind === "habit_check" && x.habit_id === id) this.push({ kind: "extra", before: x, after: null });
+      }
+    }
+    this.push({ kind: "extra", before, after: null });
   }
 
   /** Whether tasks `a` and `b` are in the same place, where they can be linked: both private, or in
@@ -1036,6 +1087,13 @@ class Applier {
             if (replaced) this.recordCompletion(replaced);
           }
         } else if (!cur && counted.has(e.before.task_id) && this.d.tasks.has(e.before.task_id)) this.recordCompletion(e.before);
+      } else if (e.kind === "extra") {
+        // 自己的一件：新记下的收回，删掉的放回去，改过的只要还是那次改成的样子就改回去。
+        if (!e.before) {
+          if (this.d.extras.has(e.after!.id)) this.deleteExtra(e.after!.id);
+        } else if (!e.after) {
+          if (!this.d.extras.has(e.before.id)) this.putExtra(e.before);
+        } else if (this.d.extras.has(e.before.id) && same(this.d.extras.get(e.before.id), e.after)) this.putExtra(e.before);
       } else if (!e.before) {
         const dep = this.d.deps.get(depKey(e.after!.before, e.after!.after));
         if (dep) this.deleteDependency(dep);

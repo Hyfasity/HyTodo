@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NextTodo",
+  "productName": "HyTodo",
   "version": "../../web/package.json",
-  "identifier": "cn.juniexd.nexttodo",
+  "identifier": "cn.juniexd.hytodo",
   "build": {
     "frontendDist": "../../web/dist",
     "beforeDevCommand": "./cli.sh",
@@ -13,7 +13,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "NextTodo",
+        "title": "HyTodo",
         "width": 1200,
         "height": 800,
         "minWidth": 360,

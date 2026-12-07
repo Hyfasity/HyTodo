@@ -1,0 +1,163 @@
+/* 专注数据的弹窗（docs/ui/focus.md#数据）：半透明遮罩上一块居中的面板，里面一块一块的卡。
+   图全是 div 和 CSS 画的——百分比的高度、颜色浓淡的格子——不引图表库，也不碰 canvas。 */
+
+/* 遮罩：把后面的页面压暗一点，还能透出来，知道是从哪儿打开的。 */
+.fs-scrim {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: fs-fade .18s var(--ease);
+}
+
+/* 面板：高了就在里面滚，上边那一行题目钉住；横向不滚，免得柱子上的提示把面板挤歪。 */
+.fs-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 92vw);
+  max-height: 86vh;
+  border-radius: 20px;
+  background: var(--group-bg);
+  box-shadow: var(--shadow-3);
+  overflow-x: hidden;
+  overflow-y: auto;
+  animation: fs-in .22s var(--ease);
+}
+
+.fs-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 14px 14px 22px;
+  background: var(--group-bg);
+  border-bottom: 1px solid var(--outline-variant);
+}
+.fs-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.fs-close { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--on-surface-variant); transition: background .15s, color .15s; }
+.fs-close:hover { background: var(--press); color: var(--on-surface); }
+
+.fs-body { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 22px; }
+
+/* ---------- 顶上四个数 ---------- */
+.fs-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fs-stat { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }
+.fs-stat b { font-size: 20px; font-weight: 600; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fs-stat span { font-size: 11.5px; color: var(--on-surface-variant); }
+
+/* ---------- 一块一块的卡 ---------- */
+.fs-card { padding: 15px 18px 17px; border-radius: 16px; background: var(--surface); }
+.fs-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.fs-card-head h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.fs-card-head span { font-size: 11px; color: var(--on-surface-variant); }
+
+/* ---------- 近 30 天 ---------- */
+.fs-bars { display: flex; align-items: flex-end; gap: 3px; height: 128px; }
+.fs-col { position: relative; display: flex; flex: 1; align-items: flex-end; min-width: 0; height: 100%; }
+/* 没记录的那些留 2px 的一条底，行才连得起来。 */
+.fs-bar { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--primary) 42%, transparent); transition: background .15s; }
+.fs-bar.zero { background: var(--surface-low); }
+.fs-bar.on { background: var(--primary); }
+.fs-col:hover .fs-bar { background: var(--primary); }
+
+/* 悬停时的一行：哪一天、几个、多少分钟。 */
+.fs-tip {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--inverse-surface);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--inverse-on-surface);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity .12s;
+}
+.fs-col:hover .fs-tip { opacity: 1; }
+/* 头尾几根靠着边，提示往里靠，免得被面板切掉。 */
+.fs-col:nth-child(-n + 3) .fs-tip { left: 0; transform: none; }
+.fs-col:nth-last-child(-n + 3) .fs-tip { left: auto; right: 0; transform: none; }
+
+.fs-axis { display: flex; justify-content: space-between; margin-top: 7px; font-size: 10.5px; color: var(--outline); }
+
+/* ---------- 一天里的专注 ---------- */
+.fs-hours { display: flex; gap: 4px; height: 104px; }
+/* 第一行留给柱子（1fr 是定高的，百分比高度才吃得住），第二行是钟点。 */
+.fs-hour { display: grid; flex: 1; grid-template-rows: 1fr auto; gap: 5px; min-width: 0; }
+.fs-hour i { align-self: end; width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--primary) 40%, transparent); }
+.fs-hour.peak i { background: var(--primary); }
+.fs-hour b { font-size: 9.5px; font-weight: 400; color: var(--outline); text-align: center; }
+.fs-hour.peak b { font-weight: 600; color: var(--on-surface); }
+
+/* ---------- 三个月的小格子 ---------- */
+/* 六个月铺满一行：格子随宽度长，窄屏折成两行（月份还是六个月）。 */
+.fs-heat { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.fs-month { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.fs-month > b { font-size: 11px; font-weight: 500; color: var(--on-surface-variant); }
+.fs-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.fs-cell { aspect-ratio: 1; border-radius: 3px; background: var(--surface-low); }
+/* 五档：一成到八成多的主色，和空的那格一样是实的，叠起来才不脏。 */
+.fs-cell.lv1 { background: color-mix(in srgb, var(--primary) 12%, var(--surface-low)); }
+.fs-cell.lv2 { background: color-mix(in srgb, var(--primary) 26%, var(--surface-low)); }
+.fs-cell.lv3 { background: color-mix(in srgb, var(--primary) 42%, var(--surface-low)); }
+.fs-cell.lv4 { background: color-mix(in srgb, var(--primary) 60%, var(--surface-low)); }
+.fs-cell.lv5 { background: color-mix(in srgb, var(--primary) 82%, var(--surface-low)); }
+/* 月初前后的空位，占地方但不着色。 */
+.fs-cell.blank { background: none; }
+.fs-legend { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 10.5px; color: var(--outline); }
+.fs-legend .fs-cell { width: 10px; height: 10px; border-radius: 2px; }
+/* 一颗番茄都还没落到文件夹里：说清怎么才会有，不留一块空表格。 */
+.fs-none { margin: 0; font-size: 12px; color: var(--on-surface-variant); }
+
+/* ---------- 常做的事 ---------- */
+.fs-rows { display: flex; flex-direction: column; gap: 10px; }
+.fs-row { display: grid; grid-template-columns: minmax(0, 34%) minmax(40px, 1fr) max-content; align-items: center; gap: 12px; }
+.fs-row-name { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.fs-meter { height: 6px; border-radius: 3px; background: var(--surface-low); overflow: hidden; }
+.fs-meter i { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--primary) 62%, transparent); }
+.fs-row-meta { font-size: 11.5px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- 最近记录 ---------- */
+.fs-recent { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fs-recent li { display: flex; align-items: baseline; gap: 5px; padding: 7px 0; border-top: 1px solid var(--outline-variant); font-size: 12px; color: var(--on-surface-variant); }
+.fs-recent li:first-child { padding-top: 0; border-top: 0; }
+.fs-sep { flex: none; color: var(--outline); }
+.fs-when { flex: none; color: var(--outline); font-variant-numeric: tabular-nums; }
+.fs-what { flex: 0 1 auto; max-width: 62%; min-width: 0; overflow: hidden; color: var(--on-surface); text-overflow: ellipsis; white-space: nowrap; }
+.fs-long { flex: none; font-variant-numeric: tabular-nums; }
+.fs-tag { flex: none; max-width: 30%; overflow: hidden; padding: 1px 7px; border-radius: 8px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 一条记录都没有 ---------- */
+.fs-empty { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 72px 24px 84px; text-align: center; }
+.fs-empty p { margin: 0; font-size: 13px; color: var(--on-surface-variant); }
+/* 一颗淡淡的番茄：身子压在一点点叶子上。 */
+.fs-tomato { position: relative; width: 76px; height: 68px; border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%; background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.fs-tomato::before { content: ""; position: absolute; top: -8px; left: 50%; width: 36px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 24%, transparent); transform: translateX(-50%) rotate(-6deg); }
+
+@keyframes fs-fade { from { opacity: 0; } }
+@keyframes fs-in { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+
+/* 窄屏：四个数改两行，热力图的六个月折成三列两排，格子小一点但还在。 */
+@media (max-width: 620px) {
+  .fs-panel { width: 94vw; max-height: 88vh; }
+  .fs-body { padding: 14px 12px 18px; }
+  .fs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fs-stat b { font-size: 17px; }
+  .fs-heat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+  .fs-row { grid-template-columns: minmax(0, 40%) minmax(30px, 1fr) max-content; gap: 8px; }
+}

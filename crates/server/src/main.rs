@@ -21,7 +21,7 @@ const VERSION: &str = match option_env!("NEXTTODO_VERSION") {
 /// The arguments stay as they are: a version downloaded from the settings is run with the ones the
 /// version before it was given (docs/deploy.md#在设置里升级).
 #[derive(Parser)]
-#[command(version = VERSION, about = "NextTodo server")]
+#[command(version = VERSION, about = "HyTodo server")]
 struct Cli {
     /// Directory holding the database
     #[arg(long, env = "NEXTTODO_DATA", default_value = "data")]

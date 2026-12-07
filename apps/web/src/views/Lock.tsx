@@ -38,7 +38,7 @@ export function LockScreen({ lock }: { lock: PrivacyLock }) {
       <div className="login-card">
         <div className="login-brand">
           <img className="brand-mark" src="/icon.svg" alt="" />
-          <h1>NextTodo 已锁定</h1>
+          <h1>HyTodo 已锁定</h1>
           {at === "new" && <p>设一个新的 PIN</p>}
         </div>
         {at === "pin" && <PinEntry lock={lock} onForgot={() => setStep("recover")} />}
@@ -253,7 +253,7 @@ export function LockPage() {
   return (
     <>
       <div className="group">
-        <Switch label="隐私锁" sub="闲置一段时间后锁定 NextTodo，用 PIN 解锁。仅防他人查看，不加密数据" on={lock !== null} onChange={(on) => (on ? setOpen("on") : turnOff())} />
+        <Switch label="隐私锁" sub="闲置一段时间后锁定 HyTodo，用 PIN 解锁。仅防他人查看，不加密数据" on={lock !== null} onChange={(on) => (on ? setOpen("on") : turnOff())} />
       </div>
       {lock && (
         <>

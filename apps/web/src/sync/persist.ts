@@ -53,7 +53,7 @@ export const db = () =>
       },
       // A page of an earlier version of the app has it open and does not give way: only closing that
       // page lets this one upgrade it.
-      blocked: () => reject(new Error("其他开着的 NextTodo 页面还是旧版本，请关闭它们后刷新这一页")),
+      blocked: () => reject(new Error("其他开着的 HyTodo 页面还是旧版本，请关闭它们后刷新这一页")),
       // A later version of the app is opening it in another tab: this page gives way, and loads as that
       // version.
       blocking(_, __, e) {

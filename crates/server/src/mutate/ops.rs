@@ -5,8 +5,8 @@ use std::num::NonZeroU32;
 
 use nexttodo_core::board::Now;
 use nexttodo_core::model::{
-    AiJob, Attachment, Completion, Completions, Dependency, Effect, Folder, Holder, JobKind, JobState, JobText, RepeatFrom, SortKey, Task,
-    Updated,
+    AiJob, Attachment, Change, Completion, Completions, Dependency, Effect, Extra, ExtraId, Folder, Holder, JobKind, JobState, JobText,
+    RepeatFrom, SortKey, Task, Updated,
 };
 use nexttodo_core::ops::Op;
 
@@ -24,6 +24,47 @@ impl Cx<'_> {
         if at > self.now {
             return Err(done_at_error("完成时间不能晚于现在"));
         }
+        Ok(())
+    }
+
+    /// Writes one of the user's own extras: made if it is not there, changed if it is and something
+    /// else than it is now. Nobody else's, and never a shared folder's.
+    pub(super) fn put_extra(&mut self, extra: Extra) -> Result<(), ApiError> {
+        let owner = self.user.to_owned();
+        let side = Side::of(vec![owner.clone()]);
+        match store::load_extra(self.c, extra.id())? {
+            Some((_, other)) if other != owner => Err(ApiError::not_found("这条不属于你")),
+            Some((before, _)) if before == extra => Ok(()),
+            Some((before, _)) => {
+                store::save_extra(self.c, &owner, &extra, self.now)?;
+                self.push(Effect::Extra(Change::Updated { before, after: extra }), side.clone(), side, false);
+                Ok(())
+            }
+            None => {
+                store::save_extra(self.c, &owner, &extra, self.now)?;
+                self.push(Effect::Extra(Change::Created(extra)), side.clone(), side, false);
+                Ok(())
+            }
+        }
+    }
+
+    /// Takes one of the user's own extras away: a habit takes its check-ins with it, as effects of
+    /// their own so that undoing puts them back.
+    pub(super) fn delete_extra(&mut self, id: ExtraId) -> Result<(), ApiError> {
+        let owner = self.user.to_owned();
+        let Some((before, other)) = store::load_extra(self.c, id)? else { return Ok(()) };
+        if other != owner {
+            return Err(ApiError::not_found("这条不属于你"));
+        }
+        let side = Side::of(vec![owner]);
+        if let Extra::Habit { .. } = before {
+            for check in store::habit_checks(self.c, id)? {
+                store::delete_extra(self.c, check.id())?;
+                self.push(Effect::Extra(Change::Deleted(check)), side.clone(), side.clone(), false);
+            }
+        }
+        store::delete_extra(self.c, id)?;
+        self.push(Effect::Extra(Change::Deleted(before)), side.clone(), side, false);
         Ok(())
     }
 
@@ -122,6 +163,7 @@ impl Cx<'_> {
                     description: description.clone(),
                     done_at: done.then_some(done_at.unwrap_or(self.now)),
                     dropped: false,
+                    starred: false,
                     start: start.clone(),
                     start_time: start_time.clone(),
                     start_reminders: by_start(start_time.as_ref(), start_reminders)?,
@@ -155,6 +197,7 @@ impl Cx<'_> {
                 sort_key,
                 done,
                 done_at,
+                starred,
                 today,
                 occurrence,
                 assign,
@@ -207,6 +250,9 @@ impl Cx<'_> {
                 }
                 if let Some(k) = sort_key {
                     t.sort_key = k.clone();
+                }
+                if let Some(star) = starred {
+                    t.starred = *star;
                 }
                 if !assign.is_empty() || !unassign.is_empty() {
                     let target = if t.folder_id == before.folder_id { owner.clone() } else { self.owner_in(t.folder_id)? };
@@ -476,6 +522,8 @@ impl Cx<'_> {
                 self.push(Effect::Prefs(Updated { before, after: p }), me.clone(), me, false);
                 Ok(())
             }
+            Op::ExtraPut { extra } => self.put_extra(extra.clone()),
+            Op::ExtraDelete { id } => self.delete_extra(*id),
             Op::Undo { mutation } => self.undo(*mutation),
         }
     }

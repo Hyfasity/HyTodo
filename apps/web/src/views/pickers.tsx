@@ -70,11 +70,14 @@ export function FolderPicker({
  * is ticked with it, and can't be on its own. The folders others share with the user follow, apart. */
 export function FolderChecks({
   title,
+  note,
   chosen,
   onChange,
   onClose,
 }: {
   title: string;
+  /** 一行说明，写这个框是拿来干什么的：同一个框能挑几种东西，光看标题不一定明白。 */
+  note?: string;
   chosen: (FolderId | null)[];
   onChange(to: (FolderId | null)[]): void;
   onClose(): void;
@@ -103,6 +106,7 @@ export function FolderChecks({
   const theirs = tree.filter((f) => board.ownerOf(f) !== board.me);
   return (
     <Modal title={title} onClose={onClose}>
+      {note && <p className="picker-note">{note}</p>}
       <div className="group picker">{tree.filter((f) => board.ownerOf(f) === board.me).map(row)}</div>
       {theirs.length > 0 && (
         <>

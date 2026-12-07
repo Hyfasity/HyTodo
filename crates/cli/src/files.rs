@@ -146,7 +146,7 @@ pub fn export(file: Option<PathBuf>, json_out: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-const NOT_A_BACKUP: &str = "这不是 NextTodo 的备份，或者文件已损坏";
+const NOT_A_BACKUP: &str = "这不是 HyTodo 的备份，或者文件已损坏";
 const DATABASE_TOO_LARGE: &str = "备份里的数据库超过 20 MB，暂时导入不了";
 
 /// Checks the backup in `file` whole, as a restore checks it, before anything of it is sent
@@ -173,7 +173,7 @@ fn check_backup(file: &mut File) -> anyhow::Result<bool> {
     manifest.read_to_string(&mut text).context(NOT_A_BACKUP)?;
     let format = serde_json::from_str::<Value>(&text).ok().and_then(|m| m["format"].as_i64()).context(NOT_A_BACKUP)?;
     if format > BACKUP_FORMAT {
-        bail!("备份来自更新版本的 NextTodo，请先更新命令行");
+        bail!("备份来自更新版本的 HyTodo，请先更新命令行");
     }
     let (mut files, mut database) = (HashSet::new(), false);
     for entry in entries {

@@ -1,10 +1,11 @@
-// The calendar page (docs/ui/calendar.md): a month, a week or a year, what is due and done on each day,
-// and the day picked listed under it.
+// The calendar page (docs/ui/calendar.md): the time grid of a week, a month or a year, what is due and
+// done on each day, and the day picked listed under it.
 
 import { ChevronLeft, ChevronRight, LetterText } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocation, useSearchParams } from "wouter";
+import { type Anniversary, counted, countedText, occurrences } from "../domain/anniversary";
 import { completionKey } from "../domain/apply";
 import { type DoneOn, type DueOn, agenda, doneByDay, droppedByDay, dueBetween, heat, lateness, overdue } from "../domain/calendar";
 import { day, dueKind, formatToday, isoDate, monthGrid } from "../domain/dates";
@@ -25,6 +26,8 @@ import { useSelection } from "./nav";
 import { Occurrence, TaskRow } from "./rows";
 import { TimeGrid } from "./timegrid";
 
+/** The views, and those an address may ask for: 周 is the time grid, a week's list of days the fallback
+ * with the grid turned off, and what the panel's page of a week shows. */
 const VIEWS = ["month", "week", "year", "time"] as const;
 export type CalendarView = (typeof VIEWS)[number];
 
@@ -34,18 +37,21 @@ const TITLES_KEY = "nexttodo.monthTitles";
 /** Whether the calendar offers the time grid; on unless turned off. */
 export const useTimeGridOn = () => usePrefs().time_grid !== false;
 
-/** Whether the month shows the titles of what is on each day, rather than dots, as picked on this device. */
+/** Whether the month shows the titles of what is on each day, rather than dots, as picked on this device:
+ * on unless turned off, the titles being what tells one day from another. */
 function useMonthTitles(): [boolean, (on: boolean) => void] {
   const [on, keep] = useKept(TITLES_KEY);
-  return [on === "on", (v) => keep(v ? "on" : "off")];
+  return [on !== "off", (v) => keep(v ? "on" : "off")];
 }
 
-/** Which of a month, a week, a year or the time grid the calendar shows, remembered on this device
- * under `key`, the panel's apart; the week once the time grid is turned off. */
+/** Which of the time grid of a week, a month or a year the calendar shows, remembered on this device
+ * under `key`, the panel's apart: 周 is the time grid, and a week's list of days only what it falls
+ * back to once the grid is turned off. Opens on the week, the first of the three. */
 export function useCalendarView(key = VIEW_KEY): [CalendarView, (v: CalendarView) => void] {
   const [view, keep] = useKept(key);
   const grid = useTimeGridOn();
-  return [view === "time" && !grid ? "week" : ((view as CalendarView | null) ?? "month"), keep];
+  const v = (view as CalendarView | null) ?? "week";
+  return [grid ? (v === "week" ? "time" : v) : v === "time" ? "week" : v, keep];
 }
 
 export function CalendarViewSeg() {
@@ -55,10 +61,9 @@ export function CalendarViewSeg() {
     <Seg<CalendarView>
       label="日历的视图"
       items={[
+        [grid ? "time" : "week", "周"],
         ["month", "月"],
-        ["week", "周"],
         ["year", "年"],
-        ...(grid ? [["time", "时间轴"] satisfies [CalendarView, string]] : []),
       ]}
       value={view}
       onChange={setView}
@@ -98,9 +103,11 @@ function turned(date: string, view: CalendarView, by: number): string {
   return isoDate(new Date(y, m, Math.min(d.getDate(), last)));
 }
 
-/** The calendar in `view`, which the year turns into the month of a day picked in it. */
+/** The calendar in `view`: the time grid of a week, a month or a year, which the year turns into the month
+ * of a day picked in it; a week's list of days only where the time grid is turned off. */
 export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, compact = false }: { now: Date; view: CalendarView; onView(v: CalendarView): void; pick: CalendarPick; compact?: boolean }) {
   const { board } = useView();
+  const timeGrid = useTimeGridOn();
   // A view and a day in it, as the “时间轴” widget and the panel link to them (`?view=time&on=2026-11-26`):
   // taken once, the link then put away.
   const [params] = useSearchParams();
@@ -108,7 +115,6 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
   const asked = params.get("view");
   const linked = VIEWS.find((v) => v === asked);
   const on = params.get("on");
-  const timeGrid = useTimeGridOn();
   const marks = useHolidayMarks();
   const [titled, setTitled] = useMonthTitles();
   // The panel's and the desktop widgets' month is written with titles, filling the window, as Android's
@@ -117,8 +123,8 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
   useEffect(() => {
     if (asked === null) return;
     if (linked) {
-      // With the time grid turned off, the week it would show.
-      onView(linked === "time" && !timeGrid ? "week" : linked);
+      // 周 is the time grid; with the grid turned off, the list of a week's days.
+      onView(linked === "week" && timeGrid ? "time" : linked === "time" && !timeGrid ? "week" : linked);
       // A day there is, from a link typed in too.
       if (on && /^\d{4}-\d{2}-\d{2}$/.test(on) && isoDate(day(on)) === on) pick(on);
     }
@@ -127,13 +133,17 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
   const setPicked = (date: string) => pick(date);
   const today = isoDate(now);
   const shown = day(picked);
+  // A month's weeks, or the seven days from Monday the week's list and the time grid share; a year has
+  // none of its own.
   const days =
-    view === "week" || view === "time"
-      ? Array.from({ length: 7 }, (_, i) => new Date(shown.getFullYear(), shown.getMonth(), shown.getDate() - ((shown.getDay() + 6) % 7) + i))
-      : view === "month"
-        ? monthGrid(shown.getFullYear(), shown.getMonth())
-        : [];
+    view === "month"
+      ? monthGrid(shown.getFullYear(), shown.getMonth())
+      : view === "year"
+        ? []
+        : Array.from({ length: 7 }, (_, i) => new Date(shown.getFullYear(), shown.getMonth(), shown.getDate() - ((shown.getDay() + 6) % 7) + i));
   const isoDays = days.map(isoDate);
+  // The days counted that fall on these, marked under the day and written above its list.
+  const anniv = occurrences(board.extrasOf("anniversary"), isoDays);
   // The year shows only what was done; the time grid finds what it shows itself.
   const due = view === "year" || view === "time" ? new Map<string, DueOn[]>() : dueBetween(board, isoDays[0], isoDays[isoDays.length - 1]);
   const done = view === "time" ? new Map<string, DoneOn[]>() : doneByDay(board);
@@ -241,6 +251,7 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
           </>
         ) : (
           <>
+            {/* The month's weeks, or the seven days of a week. */}
             <div className="cal-week" aria-hidden>
               {[...WEEKDAYS].map((w) => (
                 <span key={w}>{w}</span>
@@ -251,6 +262,7 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
                 const iso = isoDays[i];
                 const dots = due.get(iso) ?? [];
                 const n = done.get(iso)?.length ?? 0;
+                const anniversaries = anniv.get(iso) ?? [];
                 // The other months' days, in their faint colour, aren't tinted: on a tint it would be hard to read.
                 const out = view === "month" && d.getMonth() !== shown.getMonth();
                 return (
@@ -262,7 +274,7 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
                     tabIndex={iso === picked ? 0 : -1}
                     aria-pressed={iso === picked}
                     aria-current={iso === today ? "date" : undefined}
-                    aria-label={`${d.getMonth() + 1}月${d.getDate()}日${daySpoken(iso, marks)}，${dots.length} 项截止${n ? `，完成 ${n} 项` : ""}`}
+                    aria-label={`${d.getMonth() + 1}月${d.getDate()}日${daySpoken(iso, marks)}，${dots.length} 项截止${n ? `，完成 ${n} 项` : ""}${anniversaries.length ? `，纪念日 ${anniversaries.map((a) => a.title).join("、")}` : ""}`}
                     onClick={() => setPicked(iso)}
                     onKeyDown={(e) => move(e, d)}
                   >
@@ -273,6 +285,7 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
                         {dots.slice(0, 3).map((o, j) => (
                           <i key={j} className={!o.later && dueKind(o.task.due!, now) === "overdue" ? "overdue" : undefined} />
                         ))}
+                        {anniversaries.length > 0 && <i className="anniv" />}
                       </span>
                     </span>
                   </button>
@@ -282,7 +295,9 @@ export function CalendarBody({ now, view, onView, pick: { picked, at, pick }, co
           </>
         )}
       </div>
-      {((view === "month" && !compact) || view === "week") && <DayList date={picked} now={now} overdue={picked === today ? overdue(board, today) : []} due={due.get(picked) ?? []} dropped={dropped.get(picked) ?? []} done={done.get(picked) ?? []} />}
+      {((view === "month" && !compact) || view === "week") && (
+        <DayList date={picked} now={now} anniversaries={anniv.get(picked) ?? []} overdue={picked === today ? overdue(board, today) : []} due={due.get(picked) ?? []} dropped={dropped.get(picked) ?? []} done={done.get(picked) ?? []} />
+      )}
     </div>
   );
 }
@@ -386,8 +401,8 @@ function Year(p: {
 }
 
 /** What is due and done on `date`, and for today, what is `overdue`; given up, what was `dropped`
- * though due then. */
-function DayList({ date, now, overdue, due, dropped, done }: { date: string; now: Date; overdue: Task[]; due: DueOn[]; dropped: Task[]; done: DoneOn[] }) {
+ * though due then; above them, the days `anniversaries` counted, which are no task and take no tick. */
+function DayList({ date, now, anniversaries, overdue, due, dropped, done }: { date: string; now: Date; anniversaries: Anniversary[]; overdue: Task[]; due: DueOn[]; dropped: Task[]; done: DoneOn[] }) {
   const { board } = useView();
   const { selected } = useSelection();
   const actions = useTaskActions();
@@ -400,7 +415,14 @@ function DayList({ date, now, overdue, due, dropped, done }: { date: string; now
         {lunar && <span className="cal-lunar">农历{lunarText(lunar)}</span>}
         <DayNotes date={date} marks={marks} />
       </h2>
-      {!overdue.length && !due.length && !dropped.length && !done.length && <p className="empty">这天没有事项</p>}
+      {anniversaries.length > 0 && (
+        <p className="cal-annivs">
+          {anniversaries.map((a) => (
+            <span key={a.id}>🎂 {a.title} · {countedText(counted(a, board.now.today))}</span>
+          ))}
+        </p>
+      )}
+      {!overdue.length && !due.length && !dropped.length && !done.length && !anniversaries.length && <p className="empty">这天没有事项</p>}
       {overdue.length > 0 && (
         <>
           <h3 className="group-title overdue">已逾期</h3>

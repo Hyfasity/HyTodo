@@ -16,10 +16,10 @@ def rustLibs = layout.buildDirectory.dir('rust')
 def nativeVersion = count(['apps/android', 'apps/web/capacitor.config.ts']) + 2
 
 android {
-    namespace = "cn.juniexd.nexttodo"
+    namespace = "cn.juniexd.hytodo"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "cn.juniexd.nexttodo"
+        applicationId "cn.juniexd.hytodo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode commits

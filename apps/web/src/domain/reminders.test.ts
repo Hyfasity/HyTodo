@@ -18,6 +18,7 @@ function task(n: number, extra: Partial<Task>): Task {
     description: "",
     done_at: null,
     dropped: false,
+    starred: false,
     start: null,
     due: null,
     sort_key: `a${n}`,

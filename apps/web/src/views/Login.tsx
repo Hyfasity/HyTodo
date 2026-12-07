@@ -168,7 +168,7 @@ function Brand() {
   return (
     <div className="login-brand">
       <img className="brand-mark" src="/icon.svg" alt="" />
-      <h1>NextTodo</h1>
+      <h1>HyTodo</h1>
       <p>理清先后，专注当下</p>
     </div>
   );

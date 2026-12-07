@@ -105,7 +105,7 @@ async fn restoring_a_snapshot_has_devices_download_everything_again() {
     std::fs::create_dir(&elsewhere).unwrap();
     assert_eq!(db::restore(&elsewhere.join("nexttodo.db"), &snapshot, 5_000).unwrap(), None);
 
-    // Not from a file that isn't NextTodo's database, nor from one missing; nothing changes then.
+    // Not from a file that isn't HyTodo's database, nor from one missing; nothing changes then.
     let fake = Connection::open(dir.join("fake.db")).unwrap();
     fake.execute_batch(
         "CREATE TABLE users (id TEXT, pruned_seq INTEGER);

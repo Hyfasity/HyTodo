@@ -63,6 +63,8 @@ fn write(c: &Connection, user: &str, id: MutationId, at: i64, effect: &Effect) -
         }
         Effect::Attachment(Change::Updated { after, .. }) => store::update_attachment(c, after)?,
         Effect::Attachment(Change::Deleted(a)) => store::delete_attachment(c, a.id, at)?,
+        Effect::Extra(Change::Created(x) | Change::Updated { after: x, .. }) => store::save_extra(c, user, x, at)?,
+        Effect::Extra(Change::Deleted(x)) => store::delete_extra(c, x.id())?,
         Effect::AiJob(Change::Created(j)) => store::insert_job(c, user, j)?,
         Effect::AiJob(Change::Updated { before, after }) => {
             store::update_job(c, after)?;

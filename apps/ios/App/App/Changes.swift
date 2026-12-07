@@ -5,7 +5,7 @@ import Foundation
 /// with the next one or as the app comes to the front; the page takes them in too when it opens. One
 /// thing at a time, on `queue`.
 enum Changes {
-    static let queue = DispatchQueue(label: "cn.juniexd.nexttodo.changes")
+    static let queue = DispatchQueue(label: "cn.juniexd.hytodo.changes")
 
     /// The changes not sent yet, as JSON of `Kept`.
     private static let KEPT = "changes.kept"
